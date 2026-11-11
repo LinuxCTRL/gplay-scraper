@@ -168,7 +168,7 @@ Conventions:
 |---|---|---|
 | 0. Scaffold | Bun project, tooling, docs | ✅ done |
 | 1. Foundation | config, errors, types, http layer, utils | ✅ done — `bun check` + 79 tests green, live fixtures recorded |
-| 2. MVP methods | `app()`, `search()`, `reviews()` + fixtures | see [MVP.md](./MVP.md) |
+| 2. MVP methods | `app()`, `search()`, `reviews()` + fixtures | ✅ done — 154 tests green, live-verified, tagged `v0.1.0` |
 | 3. Remaining methods | developer, similar, list, suggest(+nested) | all 7 method types live-verified |
 | 4. Polish & ship | README, examples, packaging, CI, npm publish | publishable v0.1.0 |
 

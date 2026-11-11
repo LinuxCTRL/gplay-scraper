@@ -17,3 +17,6 @@ for (const [i, review] of result.entries()) {
 // Sort orders and locales are configurable:
 const topRated = await reviews("com.whatsapp", { count: 3, sort: "RATING", lang: "fr", country: "fr" });
 console.log(`Top-rated (fr): ${topRated.map((r) => `${r.userName} (${r.score}★)`).join(", ")}`);
+
+// First review as JSON:
+console.log(`\n${JSON.stringify(result[0], null, 2)}`);

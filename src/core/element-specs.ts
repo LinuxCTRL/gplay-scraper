@@ -14,7 +14,7 @@ import { unescapeText, decodeHtmlEntities } from "../utils/text";
 export type SpecPath = readonly (string | number)[];
 
 /** Optional value transform; errors are swallowed and the raw value kept. */
-export type SpecTransform = (value: any) => unknown;
+export type SpecTransform = (value: unknown) => unknown;
 
 /** Extraction spec for one field. */
 export interface ElementSpec {

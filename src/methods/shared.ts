@@ -15,6 +15,9 @@ export interface MethodBaseOptions {
 
 /** Builds a chain from a user-supplied client/list, or a default one. */
 export function resolveChain(httpClient?: HttpClient | readonly HttpClient[]): HttpClientChain {
+  // A pre-built chain (e.g. held by the GPlayScraper facade) is reused
+  // as-is so its configuration and rate-limit state survive across calls.
+  if (httpClient instanceof HttpClientChain) return httpClient;
   const clients = httpClient === undefined ? [] : Array.isArray(httpClient) ? httpClient : [httpClient];
   return new HttpClientChain({ clients: clients.length > 0 ? clients : undefined });
 }

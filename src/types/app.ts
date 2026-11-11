@@ -12,7 +12,8 @@ export type RatingsHistogram = [number, number, number, number, number] | number
 /** Permissions grouped by category. */
 export type Permissions = Record<string, string[]>;
 
-/** Complete app details (65+ fields). */
+/** Complete app details — 57 named fields (upstream parity; 65+ data points
+ * counting histogram slots and permission groups). */
 export interface AppInfo {
   /** Package id, e.g. `"com.whatsapp"`. */
   appId: string;

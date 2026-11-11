@@ -55,6 +55,10 @@ export type { SearchOptions } from "./methods/search";
 export { reviews } from "./methods/reviews";
 export type { ReviewsOptions } from "./methods/reviews";
 
+// ── Facade ──────────────────────────────────────────────────────────────────
+export { GPlayScraper } from "./gplay-scraper";
+export type { GPlayScraperOptions } from "./gplay-scraper";
+
 // ── Parsing internals (advanced use) ────────────────────────────────────────
 export {
   buildBatchexecuteBody,

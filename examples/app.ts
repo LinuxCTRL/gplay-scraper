@@ -21,3 +21,6 @@ console.log(`Updated:    ${info.lastUpdated}`);
 const localized = await app("com.whatsapp", { lang: "fr", country: "fr", assets: "LARGE" });
 console.log(`\n(fr) Titre: ${localized.title}`);
 console.log(`(fr) Résumé: ${localized.summary}`);
+
+// Full data as JSON (all 65+ fields):
+console.log(`\nFull AppInfo:\n${JSON.stringify(info, null, 2)}`);

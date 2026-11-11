@@ -18,3 +18,6 @@ for (const [i, app] of apps.entries()) {
 const featured = await search("whatsapp");
 console.log(`\nFirst result for "whatsapp": ${featured[0]!.appId} (${featured[0]!.title})`);
 console.log(`Total: ${featured.length} results`);
+
+// First result as JSON:
+console.log(`\n${JSON.stringify(featured[0], null, 2)}`);

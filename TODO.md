@@ -86,13 +86,18 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 > behavior note (2026-11): a nonexistent app id gets HTTP 200 with `[null, null, …]` from the RPC,
 > so `reviews()` returns `[]` rather than throwing — matching upstream's break-on-empty loop.
 
-### Wrap-up
+### Wrap-up ✅
 
-- ☐ `src/gplay-scraper.ts` — facade class
-- ☐ `src/index.ts` — public exports incl. standalone `app`/`search`/`reviews`
-- ☐ Live smoke tests (`GPLAY_LIVE=1` gated) for all three methods
-- ☐ README quick start + install + API section for the three methods
-- ☐ Verify MVP acceptance criteria (see MVP.md) → tag `v0.1.0`
+- ✅ `src/gplay-scraper.ts` — `GPlayScraper` facade (shared HTTP chain + rate-limit schedule across calls; `resolveChain` passes pre-built chains through)
+- ✅ `src/index.ts` — public exports incl. standalone `app`/`search`/`reviews` + `GPlayScraper`
+- ✅ `tests/live.test.ts` — `GPLAY_LIVE=1`-gated smoke tests for all three methods (148 offline + 6 live green)
+- ✅ README quick start + install + API section for the three methods + errors + custom clients
+- ✅ MVP acceptance criteria verified (MVP.md) → tagged `v0.1.0`
+
+> Wrap-up notes: AppInfo exposes 57 named fields (1:1 with upstream `format_app_data`; the
+> "65+" figure counts histogram slots + permission groups — same math upstream's README uses).
+> The live "populated fields" assertion counts those data points. `cheerio` is an unused
+> dependency (all parsing is `AF_initDataCallback` JSON) — drop it during Phase 4 packaging.
 
 ## Phase 3 — Remaining method types
 
