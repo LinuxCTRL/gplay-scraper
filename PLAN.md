@@ -36,24 +36,24 @@ Internal architecture of the upstream repo (`gplay_scraper/`), which we mirror:
 | `exceptions.py` | Typed error hierarchy | `src/errors.ts` |
 | `app.py` | `GPlayScraper` facade aggregating 7 method groups (42 functions) | `src/gplay-scraper.ts` |
 | `core/gplay_scraper.py` | HTTP layer: client fallback chain, retries, rate limiting | `src/http/` |
-| `core/gplay_parser.py` | HTML/JSON parsing into result models | `src/core/parser/` |
+| `core/gplay_parser.py` | HTML/JSON parsing into result models (`AF_initDataCallback` + batchexecute payloads) | `src/core/parser/` |
 | `core/gplay_methods.py` | Public method groups | `src/methods/` |
-| `models/element_specs.py` | CSS selector specs per data source | `src/core/selectors.ts` |
+| `models/element_specs.py` | Field extraction specs — nested JSON array paths per field (not CSS selectors) + value transforms | `src/core/selectors.ts` |
 | `utils/` | Field parsing helpers | `src/utils/` |
 
 ### Data sources (endpoints)
 
 | Method type | Source | Notes |
 |---|---|---|
-| App details | `GET /store/apps/details?id=<appId>&hl=<lang>&gl=<country>` (HTML) | 65+ fields via cheerio |
-| Search | `POST /_/PlayStoreUi/data/batchexecute` RPC | Undocumented `ds5` dataset envelope, paginated via token |
-| Reviews | `POST /_/PlayStoreUi/data/batchexecute` RPC | Paginated via `UsvDTd` token; upstream v1.0.6 fixed pagination bugs — port the fixed logic |
+| App details | `GET /store/apps/details?id=<appId>&hl=<lang>&gl=<country>` (HTML) | 65+ fields from the `ds:5` `AF_initDataCallback` JSON dataset (validated against live fixture) |
+| Search | `GET /store/search?q=<query>&c=apps` (HTML) → `ds:4` dataset; further pages via `POST /_/PlayStoreUi/data/batchexecute` (`qnKhOb`) | Upstream's `/work/search` endpoint is dead (302 → androidenterprise.community); modern layout recorded in fixtures: results at `ds:4` `data[0][1][0][22][0]`, ~24/page |
+| Reviews | `POST /_/PlayStoreUi/data/batchexecute` RPC `oCPfdb` | Batch of 50; pagination token at `inner[1][1]` of the parsed payload; upstream v1.0.6 fixed pagination bugs — port the fixed logic |
 | Developer | `GET /store/apps/dev?id=<numeric>` or `/store/apps/developer?id=<string>` (HTML) | Card list |
 | Similar | Similar-apps cluster page (HTML) | Card list |
 | List (top charts) | Collection pages, e.g. `/store/apps/collection/topselling_free` (HTML) | Card list; TOP_FREE / TOP_PAID / TOP_GROSSING × 54 categories |
-| Suggest | `POST /_/PlayStoreUi/data/batchexecute` suggest RPC | Simple string list |
+| Suggest | `POST /_/PlayStoreUi/data/batchexecute` suggest RPC (`IJ4APc`) | Simple string list |
 
-> Reference payloads for parser development: upstream `output/*.json` examples and saved fixture pages.
+> Reference payloads for parser development: upstream `output/*.json` examples and the frozen fixtures in `tests/fixtures/` (recorded 2026-11-11 via `scripts/record-fixtures.ts`).
 
 ## 4. Target architecture
 
@@ -100,9 +100,11 @@ src/
 └── utils/                    # pure field-parsing helpers (unit-testable)
     ├── image-size.ts         # SMALL/MEDIUM/LARGE/ORIGINAL → w512/w1024/w2048/w9999 rewrite
     ├── numbers.ts            # "10M+" → 10_000_000 installs, "1,234" → 1234
-    ├── size.ts               # "23M" → bytes
-    ├── price.ts              # "US$1.99"/"Free" → { price, currency, free }
-    ├── dates.ts              # relative dates → epoch/ISO
+    ├── text.ts               # HTML entity decode + tag stripping (unescapeText)
+    ├── json.ts               # JS object literal → JSON repair (cleanJsonString, alternativeJsonClean)
+    ├── init-data.ts          # AF_initDataCallback({key: 'ds:5', …}) extraction from page HTML
+    ├── nested.ts             # nestedLookup(data, [1, 2, 0, 0]) — safe element-spec path walker
+    ├── dates.ts              # "Jan 15, 2020" / Unix timestamps → Date/ISO
     └── lang-country.ts       # lang/country normalization + validation
 ```
 
@@ -165,7 +167,7 @@ Conventions:
 | Phase | Focus | Exit criteria |
 |---|---|---|
 | 0. Scaffold | Bun project, tooling, docs | ✅ done |
-| 1. Foundation | config, errors, types, http layer, utils | `bun check` + unit tests green |
+| 1. Foundation | config, errors, types, http layer, utils | ✅ done — `bun check` + 79 tests green, live fixtures recorded |
 | 2. MVP methods | `app()`, `search()`, `reviews()` + fixtures | see [MVP.md](./MVP.md) |
 | 3. Remaining methods | developer, similar, list, suggest(+nested) | all 7 method types live-verified |
 | 4. Polish & ship | README, examples, packaging, CI, npm publish | publishable v0.1.0 |

@@ -14,29 +14,37 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 - ✅ Write `PLAN.md`, `MVP.md`, `TODO.md`
 - ✅ Confirm npm package name `gplay-scraper` is available (it is, as of 2026-11)
 
-## Phase 1 — Foundation
+## Phase 1 — Foundation ✅
 
-- ☐ `src/errors.ts` — full error hierarchy with `cause` chaining
-- ☐ `src/config.ts` — endpoints, defaults, UA pool, `IMAGE_SIZES` map
-- ☐ `src/types/common.ts` — `Lang`, `Country`, `ImageSize`, options base types
-- ☐ `src/http/types.ts` — `HttpClient`, `HttpRequest`, `HttpResponse` interfaces
-- ☐ `src/http/fetch-client.ts` — default adapter over global `fetch`
-- ☐ `src/http/rate-limiter.ts` — min-delay enforcement
-- ☐ `src/http/chain.ts` — fallback chain: UA rotation, rate limit, retry/backoff, timeout
-- ☐ `src/utils/image-size.ts` + unit tests
-- ☐ `src/utils/numbers.ts` (installs, ratings counts) + unit tests
-- ☐ `src/utils/price.ts` + unit tests
-- ☐ `src/utils/dates.ts` + unit tests
-- ☐ `src/utils/lang-country.ts` + unit tests
-- ☐ Record fixtures: save real app page HTML, search payload, reviews payload → `tests/fixtures/`
+- ✅ `src/errors.ts` — full error hierarchy with `cause` chaining + `retryable` flag
+- ✅ `src/config.ts` — endpoints, defaults, UA pool, `IMAGE_SIZES` map
+- ✅ `src/types/common.ts` — `LocaleOptions`, `ImageSize`, `ReviewSort`, `Collection`
+- ✅ `src/http/types.ts` — `HttpClient`, `HttpRequestOptions`, `HttpResponse` interfaces
+- ✅ `src/http/fetch-client.ts` — default adapter over global `fetch`
+- ✅ `src/http/rate-limiter.ts` — min-delay enforcement (race-free slot reservation)
+- ✅ `src/http/chain.ts` — fallback chain: UA rotation, rate limit, retry/backoff, timeout
+- ✅ `src/utils/image-size.ts` + unit tests (strips existing `=wNNN` suffixes)
+- ✅ `src/utils/numbers.ts` (installs, ratings counts) + unit tests (handles "10M+" too)
+- ✅ `src/utils/text.ts` — HTML unescape/tag strip (`unescapeText`) + unit tests
+- ✅ `src/utils/json.ts` — JS-literal → JSON repair (`cleanJsonString`, `alternativeJsonClean`) + unit tests
+- ✅ `src/utils/init-data.ts` — `AF_initDataCallback` extraction + unit tests
+- ✅ `src/utils/nested.ts` — `nestedLookup` path walker + unit tests
+- ✅ `src/utils/dates.ts` + unit tests
+- ✅ `src/utils/lang-country.ts` + unit tests (strict validation, throws `InvalidInputError`)
+- ✅ Record fixtures via `scripts/record-fixtures.ts` → `tests/fixtures/*.gz` (app, search, reviews, suggest)
+- ✅ `tests/fixtures.test.ts` — offline validation of all four payloads (layout pinned for Phase 2 parsers)
+
+> Deviations from upstream (improvements, all test-verified):
+> - `price.ts` dropped — prices arrive as micros in the JSON, no parsing helper needed.
+> - `cleanJsonString` handles `NaN`/`Infinity` (Python `json.loads` tolerates them, `JSON.parse` doesn't) and inserts commas for all four adjacent-bracket combos (`][`, `]{`, `}[`, `}{`).
+> - Search fixtures recorded against `/store/search?c=apps` — upstream `/work/search` is dead (302s to an unrelated page). Results live in the `ds:4` dataset at `data[0][1][0][22][0]`, a much cleaner layout than the old `ds:1`.
 
 ## Phase 2 — MVP methods
 
 ### App
 
 - ☐ `src/types/app.ts` — `AppInfo` model (audit field list vs upstream `output/app_example.json`)
-- ☐ `src/core/selectors.ts` — app page DOM specs
-- ☐ `src/core/parser/app-parser.ts` — HTML → `AppInfo` (65+ fields)
+- ☐ `src/core/parser/app-parser.ts` — ds:5 JSON → `AppInfo` (65+ fields via `nestedLookup` + element-spec paths from upstream `models/element_specs.py`)
 - ☐ Parser unit tests against fixture
 - ☐ `src/methods/app.ts` — validation, options, `AppNotFoundError`
 - ☐ `examples/app.ts`
@@ -44,8 +52,8 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 ### Search
 
 - ☐ `src/types/search.ts` — `SearchApp` model
-- ☐ `src/core/batchexecute.ts` — envelope builder, `ds5` walker, pagination token
-- ☐ `src/core/parser/search-parser.ts`
+- ☐ `src/core/batchexecute.ts` — envelope builder, batchexecute walker, pagination token
+- ☐ `src/core/parser/search-parser.ts` — ds:4 dataset from `/store/search` (results at `data[0][1][0][22][0]`; paginate via `qnKhOb` batchexecute)
 - ☐ Parser unit tests against fixture
 - ☐ `src/methods/search.ts` — paginate until `count` reached
 - ☐ `examples/search.ts`
