@@ -8,6 +8,8 @@
  * (`clean_json_string` / `alternative_json_clean`).
  */
 
+import { DataParsingError } from "../errors";
+
 /**
  * Repairs a JS object literal into (hopefully) parseable JSON.
  *
@@ -114,4 +116,32 @@ function matchBracket(source: string, start: number): number {
     }
   }
   return -1;
+}
+
+/**
+ * Repairs and parses an `AF_initDataCallback` object literal into its
+ * dataset, unwrapping the `{ key, hash, data }` envelope.
+ *
+ * Two-tier strategy (upstream `parse_app_data` & friends):
+ * 1. `cleanJsonString` — handles most pages,
+ * 2. `alternativeJsonClean` — bracket-matched `data:` extraction, required
+ *    whenever regex-based key quoting corrupts fragments inside string
+ *    values (e.g. ds:3 descriptions containing `", word:"`-shaped text).
+ *
+ * @param raw Object literal extracted by `extractInitDataCallback`.
+ * @param datasetLabel Error-message label, e.g. `"app dataset"`.
+ * @throws DataParsingError when both strategies fail.
+ */
+export function parseInitDataPayload(raw: string, datasetLabel: string): unknown {
+  try {
+    const parsed = JSON.parse(cleanJsonString(raw)) as { data?: unknown };
+    return parsed.data ?? parsed;
+  } catch (primaryError) {
+    try {
+      const repaired = JSON.parse(alternativeJsonClean(raw)) as { data?: unknown };
+      return repaired.data ?? repaired;
+    } catch {
+      throw new DataParsingError(`Failed to parse ${datasetLabel}: ${(primaryError as Error).message}`);
+    }
+  }
 }

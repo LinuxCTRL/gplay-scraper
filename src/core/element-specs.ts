@@ -9,6 +9,7 @@
 
 import { nestedLookup } from "../utils/nested";
 import { unescapeText, decodeHtmlEntities } from "../utils/text";
+import { PLAY_STORE_BASE_URL } from "../config";
 
 /** A path of array indices and object keys, e.g. `[1, 2, 51, 0, 1]`. */
 export type SpecPath = readonly (string | number)[];
@@ -290,3 +291,32 @@ export const APP_SPECS = {
 } as const satisfies Record<string, ElementSpec>;
 
 export type AppSpecKey = keyof typeof APP_SPECS;
+
+// ── Cluster card element specs ────────────────────────────────────────────────
+// Paths ported verbatim from upstream `ElementSpecs.Developer` (upstream ships
+// the identical spec again as `ElementSpecs.Similar`): developer portfolio and
+// similar-apps cluster pages share one card layout, and the paths are
+// relative to each 30-slot card tuple in the cluster's app list.
+
+/** Price in major currency units from micros; `0` when the slot is unset. */
+const microsToMajor = (micros: unknown): number =>
+  typeof micros === "number" && micros !== 0 ? micros / 1_000_000 : 0;
+
+/** Cluster card fields (developer portfolios, similar apps, top charts). */
+export const CLUSTER_SPECS = {
+  appId: spec([0, 0]),
+  title: spec([3]),
+  icon: spec([1, 3, 2]),
+  developer: spec([14]),
+  description: spec([13, 1], (s: unknown) => unescapeText(s as string)),
+  score: spec([4, 1]),
+  scoreText: spec([4, 0]),
+  price: spec([8, 1, 0, 0], microsToMajor),
+  currency: spec([8, 1, 0, 1]),
+  free: spec([8, 1, 0, 0], (micros: unknown) => micros === 0),
+  url: spec([10, 4, 2], (path: unknown) =>
+    typeof path === "string" && path.length > 0 ? `${PLAY_STORE_BASE_URL}${path}` : undefined,
+  ),
+} as const satisfies Record<string, ElementSpec>;
+
+export type ClusterSpecKey = keyof typeof CLUSTER_SPECS;

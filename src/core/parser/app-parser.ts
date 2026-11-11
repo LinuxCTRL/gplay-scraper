@@ -11,7 +11,7 @@
  * 6. map internal names onto the public `AppInfo` shape.
  */
 
-import { alternativeJsonClean, cleanJsonString } from "../../utils/json";
+import { parseInitDataPayload } from "../../utils/json";
 import { withImageSize } from "../../utils/image-size";
 import { timestampToPlayDate } from "../../utils/dates";
 import { getPublisherCountry } from "../../utils/publisher-country";
@@ -24,7 +24,6 @@ import { APP_SPECS, extractSpec } from "../element-specs";
 import type { AppInfo, RatingsHistogram } from "../../types/app";
 import type { ImageSize } from "../../types/common";
 import { PLAY_STORE_BASE_URL, ENDPOINTS } from "../../config";
-import { DataParsingError } from "../../errors";
 
 /** Options for parsing an app page. */
 export interface ParseAppOptions {
@@ -41,17 +40,7 @@ export type RawDetails = Record<string, unknown>;
 
 /** Repairs and parses a `ds:5` object literal; throws `DataParsingError` when hopeless. */
 export function parseDs5Payload(ds5Raw: string): unknown {
-  try {
-    const parsed = JSON.parse(cleanJsonString(ds5Raw)) as { data?: unknown };
-    return parsed.data ?? parsed;
-  } catch (primaryError) {
-    try {
-      const repaired = JSON.parse(alternativeJsonClean(ds5Raw)) as { data?: unknown };
-      return repaired.data ?? repaired;
-    } catch {
-      throw new DataParsingError(`Failed to parse app dataset: ${(primaryError as Error).message}`);
-    }
-  }
+  return parseInitDataPayload(ds5Raw, "app dataset");
 }
 
 /**

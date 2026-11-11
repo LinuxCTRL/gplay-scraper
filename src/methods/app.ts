@@ -16,7 +16,7 @@ import {
   missingRatingFields,
   parseAppData,
 } from "../core/parser/app-parser";
-import { buildUrl, resolveChain, type MethodBaseOptions } from "./shared";
+import { buildUrl, isHttpStatus, resolveChain, type MethodBaseOptions } from "./shared";
 import type { HttpClientChain } from "../http/chain";
 
 /** Options for {@link app}. */
@@ -95,13 +95,4 @@ async function fetchAppDataset(
     throw new DataParsingError(`Could not find ds:5 data for ${appId}`);
   }
   return ds5Raw;
-}
-
-function isHttpStatus(error: unknown, status: number): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "status" in error &&
-    (error as { status?: unknown }).status === status
-  );
 }

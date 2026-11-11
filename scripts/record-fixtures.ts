@@ -4,10 +4,14 @@
  * Usage: bun run scripts/record-fixtures.ts
  *
  * Saves into tests/fixtures/ (gzip-compressed to keep the repo small):
- * - app.html.gz       — app details page for com.whatsapp (en/US)
- * - search.html.gz    — search page for "fitness tracker" (en/US)
- * - reviews.txt.gz    — raw batchexecute reviews response (oCPfdb)
- * - suggest.txt.gz    — raw batchexecute suggest response (IJ4APc)
+ * - app.html.gz              — app details page for com.whatsapp (en/US)
+ * - search.html.gz           — search page for "fitness tracker" (en/US)
+ * - reviews.txt.gz           — raw batchexecute reviews response (oCPfdb)
+ * - suggest.txt.gz           — raw batchexecute suggest response (IJ4APc)
+ * - developer-numeric.html.gz — /store/apps/dev page for Google LLC's numeric
+ *                              id 5700313618786177705 (apps at ds:3 [0,1,0,21,0])
+ * - developer-string.html.gz — /store/apps/developer page for "Google LLC"
+ *                              (apps at ds:3 [0,1,0,22,0])
  */
 
 import { gzipSync } from "node:zlib";
@@ -72,6 +76,22 @@ async function run(): Promise<void> {
     freqBody("IJ4APc", suggestPayload),
   );
   await save("suggest.txt.gz", suggestResponse.body);
+
+  // 5. Developer portfolio pages (ds:3). Google LLC owns both id shapes:
+  //    numeric (served by /store/apps/dev) and string (by /store/apps/developer).
+  const devNumeric = await chain.get(
+    `${PLAY_STORE_BASE_URL}/store/apps/dev?id=5700313618786177705&hl=${LANG}&gl=${COUNTRY}`,
+  );
+  if (!devNumeric.body.includes("ds:3")) throw new Error("numeric developer page has no ds:3 payload");
+  await save("developer-numeric.html.gz", devNumeric.body);
+
+  const devString = await chain.get(
+    // Raw `+` in the id (form-decoded to a space server-side): the store
+    // answers the %2B-encoded variant with 404 — see developer()'s docs.
+    `${PLAY_STORE_BASE_URL}/store/apps/developer?id=Google+LLC&hl=${LANG}&gl=${COUNTRY}`,
+  );
+  if (!devString.body.includes("ds:3")) throw new Error("string developer page has no ds:3 payload");
+  await save("developer-string.html.gz", devString.body);
 
   console.log("\nDone. Fixtures recorded against the live Play Store.");
 }

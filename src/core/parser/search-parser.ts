@@ -18,11 +18,10 @@
  * `inner[0][0][0]` and the next token at `inner[0][0][7][1]`.
  */
 
-import { alternativeJsonClean, cleanJsonString } from "../../utils/json";
+import { parseInitDataPayload } from "../../utils/json";
 import { nestedLookup } from "../../utils/nested";
 import { unescapeText } from "../../utils/text";
 import { PLAY_STORE_BASE_URL } from "../../config";
-import { DataParsingError } from "../../errors";
 import type { SearchApp } from "../../types/search";
 
 /** A parsed search dataset: result cards plus the continuation token. */
@@ -33,17 +32,7 @@ export interface SearchDataset {
 
 /** Repairs and parses the `ds:4` object literal; throws when hopeless. */
 export function parseDs4Payload(ds4Raw: string): unknown {
-  try {
-    const parsed = JSON.parse(cleanJsonString(ds4Raw)) as { data?: unknown };
-    return parsed.data ?? parsed;
-  } catch (primaryError) {
-    try {
-      const repaired = JSON.parse(alternativeJsonClean(ds4Raw)) as { data?: unknown };
-      return repaired.data ?? repaired;
-    } catch {
-      throw new DataParsingError(`Failed to parse search dataset: ${(primaryError as Error).message}`);
-    }
-  }
+  return parseInitDataPayload(ds4Raw, "search dataset");
 }
 
 /** App id from a Play Store details URL path or absolute URL. */

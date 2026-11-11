@@ -47,6 +47,7 @@ export type { ImageSize, ReviewSort, Collection, LocaleOptions } from "./types/c
 export type { AppInfo, RatingsHistogram, Permissions } from "./types/app";
 export type { SearchApp, SearchPrice } from "./types/search";
 export type { Review } from "./types/reviews";
+export type { ClusterApp, DeveloperApp, SimilarApp } from "./types/cluster";
 
 // ── Methods ─────────────────────────────────────────────────────────────────
 export { app } from "./methods/app";
@@ -55,6 +56,8 @@ export { search } from "./methods/search";
 export type { SearchOptions } from "./methods/search";
 export { reviews } from "./methods/reviews";
 export type { ReviewsOptions } from "./methods/reviews";
+export { developer } from "./methods/developer";
+export type { DeveloperOptions } from "./methods/developer";
 export { suggest, suggestNested } from "./methods/suggest";
 export type { SuggestOptions } from "./methods/suggest";
 
@@ -76,15 +79,19 @@ export {
 } from "./core/parser/search-parser";
 export { parseReview, parseReviewsResponse } from "./core/parser/reviews-parser";
 export { parseSuggestResponse } from "./core/parser/suggest-parser";
+export { parseClusterCard, parseDeveloperApps, isNumericDevId } from "./core/parser/developer-parser";
 
 // ── Parsing internals (advanced use) ────────────────────────────────────────
 export {
   APP_SPECS,
+  CLUSTER_SPECS,
   extractSpec,
   parsePermissions,
   spec,
   type ElementSpec,
   type SpecPath,
+  type AppSpecKey,
+  type ClusterSpecKey,
 } from "./core/element-specs";
 export {
   parseAppData,
