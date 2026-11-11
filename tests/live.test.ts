@@ -14,7 +14,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { app, search, reviews, GPlayScraper } from "../src/index";
+import { app, search, reviews, suggest, suggestNested, GPlayScraper } from "../src/index";
 import { AppNotFoundError } from "../src/errors";
 import type { AppInfo } from "../src/types/app";
 
@@ -115,5 +115,38 @@ describe.skipIf(!process.env.GPLAY_LIVE)("live smoke tests", () => {
     expect(first.title).toBe("WhatsApp");
     // The second call waits for the shared rate limiter (~250ms).
     expect(elapsed).toBeGreaterThanOrEqual(225);
+  });
+
+  test("suggest() returns related search terms", async () => {
+    const suggestions = await suggest("fitness");
+
+    expect(suggestions.length).toBeGreaterThan(2);
+    expect(suggestions.length).toBeLessThanOrEqual(5);
+    expect(suggestions[0]!.toLowerCase()).toContain("fitness");
+    for (const term of suggestions) {
+      expect(typeof term).toBe("string");
+      expect(term.length).toBeGreaterThan(0);
+    }
+  });
+
+  test("suggest() returns [] for gibberish terms and localizes", async () => {
+    const none = await suggest("zzqqxxyy qqwrtz nonexistent");
+    expect(none).toEqual([]);
+
+    const french = await suggest("muscu", { lang: "fr", country: "fr" });
+    expect(french.length).toBeGreaterThan(2);
+    expect(french.some((term) => term.startsWith("musculation"))).toBe(true);
+  });
+
+  test("suggestNested() fetches suggestions for each suggestion", async () => {
+    const nested = await suggestNested("fitness", { count: 2 });
+
+    const keys = Object.keys(nested);
+    expect(keys.length).toBe(2);
+    for (const [term, subs] of Object.entries(nested)) {
+      expect(typeof term).toBe("string");
+      expect(Array.isArray(subs)).toBe(true);
+      expect(subs.length).toBeGreaterThan(0);
+    }
   });
 });

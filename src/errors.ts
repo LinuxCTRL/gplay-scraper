@@ -105,6 +105,13 @@ export class ReviewsNotFoundError extends NotFoundError {
   }
 }
 
+/** Search suggestions are unavailable for the term. */
+export class SuggestNotFoundError extends NotFoundError {
+  constructor(term: string, options?: GPlayErrorOptions) {
+    super(`Suggestions not found for: ${term}`, "suggest", term, options);
+  }
+}
+
 /** Collection/category combination does not exist. */
 export class ListNotFoundError extends NotFoundError {
   constructor(collection: string, category: string, options?: GPlayErrorOptions) {

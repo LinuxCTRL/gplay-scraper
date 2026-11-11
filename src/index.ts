@@ -20,6 +20,7 @@ export {
   DeveloperNotFoundError,
   SearchNotFoundError,
   ReviewsNotFoundError,
+  SuggestNotFoundError,
   ListNotFoundError,
   ClusterNotFoundError,
   DataParsingError,
@@ -54,6 +55,8 @@ export { search } from "./methods/search";
 export type { SearchOptions } from "./methods/search";
 export { reviews } from "./methods/reviews";
 export type { ReviewsOptions } from "./methods/reviews";
+export { suggest, suggestNested } from "./methods/suggest";
+export type { SuggestOptions } from "./methods/suggest";
 
 // ── Facade ──────────────────────────────────────────────────────────────────
 export { GPlayScraper } from "./gplay-scraper";
@@ -72,6 +75,7 @@ export {
   parseSearchContinuation,
 } from "./core/parser/search-parser";
 export { parseReview, parseReviewsResponse } from "./core/parser/reviews-parser";
+export { parseSuggestResponse } from "./core/parser/suggest-parser";
 
 // ── Parsing internals (advanced use) ────────────────────────────────────────
 export {

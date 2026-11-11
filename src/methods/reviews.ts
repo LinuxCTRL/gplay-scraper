@@ -15,8 +15,7 @@ import type { LocaleOptions, ReviewSort } from "../types/common";
 import { batchexecuteUrl, buildBatchexecuteBody } from "../core/batchexecute";
 import { parseReviewsResponse, type ReviewsDataset } from "../core/parser/reviews-parser";
 import { normalizeCountry, normalizeLang } from "../utils/lang-country";
-import { resolveChain, type MethodBaseOptions } from "./shared";
-import type { HttpClientChain } from "../http/chain";
+import { isHttpStatus, resolveChain, type MethodBaseOptions } from "./shared";
 
 /** Options for {@link reviews}. */
 export interface ReviewsOptions extends LocaleOptions, MethodBaseOptions {
@@ -96,13 +95,4 @@ export async function reviews(appId: string, options: ReviewsOptions = {}): Prom
   }
 
   return collected.slice(0, count);
-}
-
-function isHttpStatus(error: unknown, status: number): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "status" in error &&
-    (error as { status?: unknown }).status === status
-  );
 }

@@ -104,7 +104,22 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 - ☐ `developer()` — `src/types/developer.ts`, developer page fetch (numeric + string dev id), parser, method, example, tests
 - ☐ `similar()` — similar-apps cluster page, parser, method, example, tests
 - ☐ `list()` — collection/category URL builder (TOP_FREE/TOP_PAID/TOP_GROSSING × categories), parser, method, example, tests
-- ☐ `suggest()` — suggest RPC, parser, method, example, tests
+
+### Suggest ✅
+
+- ✅ `src/core/parser/suggest-parser.ts` — IJ4APc response parser (terms at `inner[0][0]`, each tuple's `[0]`; null payload or null terms slot → `[]`; non-batchexecute bodies throw `DataParsingError`)
+- ✅ `src/methods/suggest.ts` — `suggest()` (payload `[[null,[term],[10],[2],4]]` upstream verbatim, `count` sliced client-side, 404 → `SuggestNotFoundError`) + `suggestNested()` (sequential second level, `Record<string, string[]>`)
+- ✅ `SuggestNotFoundError` in `src/errors.ts`
+- ✅ Parser unit tests against fixture + method tests (URL/payload shape, count slicing, term routing, nested ordering, error mapping)
+- ✅ `examples/suggest.ts`
+- ✅ Live smoke passed (5 terms for "fitness", fr locale, gibberish → `[]`, nested two levels, `count` respected at both levels)
+
+> Live probes (2026-11): the modern RPC accepts the plain `?rpcids=IJ4APc&hl&gl` URL and our
+> 4-element `["IJ4APc", payload, null, "generic"]` envelope — upstream's extra JS-lib URL params
+> (`f.sid`, `bl`, `soc-*`, `_reqid`) and 2-element envelope are not needed. Queries with no
+> suggestions get HTTP 200 with a `null` terms slot → `[]`. Upstream's decorator stack swallows
+> parse errors into `[]` at the method level; we throw `DataParsingError` instead (explicit-error
+> convention), keeping `[]` for the legitimate "no suggestions" answers.
 - ☐ `suggestNested()` — recursive suggest
 - ☐ Cross-method live smoke suite for all 7 method types
 

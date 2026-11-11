@@ -2,7 +2,7 @@
 
 TypeScript library for scraping the Google Play Store — no API keys required. A port of [Mohammedcha/gplay-scraper](https://github.com/Mohammedcha/gplay-scraper) (Python) to Bun/TypeScript.
 
-> 🚧 **Status: MVP (v0.1.0).** `app()`, `search()` and `reviews()` are live-verified; the remaining method groups (developer, similar, list, suggest) land in Phase 3 — see [TODO.md](./TODO.md).
+> 🚧 **Status: MVP+ (v0.1.x).** `app()`, `search()`, `reviews()` and `suggest()`/`suggestNested()` are live-verified; the remaining method groups (developer, similar, list) land next — see [TODO.md](./TODO.md).
 >
 > 📐 Architecture and the full 7-method plan live in [PLAN.md](./PLAN.md) / [MVP.md](./MVP.md).
 
@@ -29,6 +29,10 @@ console.log(results[0].appId, results[0].title, results[0].score);
 // Reviews — paginated, sorted
 const userReviews = await reviews("com.whatsapp", { count: 100, sort: "NEWEST" });
 console.log(userReviews[0].userName, userReviews[0].score, userReviews[0].content);
+
+// Search suggestions — autocomplete for keyword research
+const suggestions = await suggest("fitness");
+console.log(suggestions);
 ```
 
 Standalone functions create a fresh HTTP chain per call. To share configuration (custom adapters, timeouts, rate limiting) across calls, use the facade:
@@ -84,12 +88,27 @@ Fetches user reviews via the internal `oCPfdb` batchexecute RPC, in batches of 5
 
 Each review carries `reviewId`, `userName`, `userImage`, `content` (HTML-stripped), `score`, `thumbsUpCount`, `at` (ISO 8601 UTC) and `appVersion`.
 
+### `suggest(term, options?) → Promise<string[]>`
+
+Fetches search suggestions (autocomplete) for a term via the internal `IJ4APc` batchexecute RPC — useful for keyword research and ASO.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `count` | `number` | `5` | Maximum number of suggestions. |
+| `lang` / `country` / `httpClient` | | | See `app()`. |
+
+### `suggestNested(term, options?) → Promise<Record<string, string[]>>`
+
+Fetches suggestions for a term, then suggestions for each of those suggestions (one level deep). Second-level requests are issued sequentially through the shared HTTP chain, so rate limiting applies.
+
+Throws `SuggestNotFoundError` (HTTP 404) and `DataParsingError` (unparseable response); queries with no suggestions return `[]`.
+
 ### Errors
 
 All errors extend `GPlayScraperError`:
 
 - `InvalidInputError` — empty app id/query, invalid count/sort/locale.
-- `AppNotFoundError` / `ReviewsNotFoundError` — resource does not exist (HTTP 404).
+- `AppNotFoundError` / `ReviewsNotFoundError` / `SuggestNotFoundError` — resource does not exist (HTTP 404).
 - `NetworkError` (+ `TimeoutError`, `HttpStatusError`, `RateLimitError`) — transport failures; `retryable` flag set where applicable.
 - `DataParsingError` — page/payload could not be parsed.
 
@@ -119,6 +138,7 @@ Runnable end-to-end:
 bun run examples/app.ts      # full AppInfo as JSON
 bun run examples/search.ts   # search results + featured card
 bun run examples/reviews.ts  # paginated, sorted reviews
+bun run examples/suggest.ts  # search suggestions + nested suggestions
 ```
 
 ## Development

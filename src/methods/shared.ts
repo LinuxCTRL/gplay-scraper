@@ -34,3 +34,13 @@ export function buildUrl(
     .join("&");
   return `${baseUrl}${path}${query ? `?${query}` : ""}`;
 }
+
+/** Type guard: does this thrown error carry an HTTP status code? */
+export function isHttpStatus(error: unknown, status: number): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    (error as { status?: unknown }).status === status
+  );
+}

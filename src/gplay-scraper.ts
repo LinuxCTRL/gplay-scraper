@@ -13,6 +13,7 @@
 import { app, type AppOptions } from "./methods/app";
 import { reviews, type ReviewsOptions } from "./methods/reviews";
 import { search, type SearchOptions } from "./methods/search";
+import { suggest, suggestNested, type SuggestOptions } from "./methods/suggest";
 import { HttpClientChain } from "./http/chain";
 import type { HttpClient } from "./http/types";
 import type { AppInfo } from "./types/app";
@@ -72,5 +73,15 @@ export class GPlayScraper {
   /** Fetches user reviews for a Play Store app. See {@link reviews}. */
   reviews(appId: string, options: FacadeOptions<ReviewsOptions> = {}): Promise<Review[]> {
     return reviews(appId, { ...options, httpClient: this.chain });
+  }
+
+  /** Fetches search suggestions for a term. See {@link suggest}. */
+  suggest(term: string, options: FacadeOptions<SuggestOptions> = {}): Promise<string[]> {
+    return suggest(term, { ...options, httpClient: this.chain });
+  }
+
+  /** Fetches nested suggestions (suggestions for suggestions). See {@link suggestNested}. */
+  suggestNested(term: string, options: FacadeOptions<SuggestOptions> = {}): Promise<Record<string, string[]>> {
+    return suggestNested(term, { ...options, httpClient: this.chain });
   }
 }
