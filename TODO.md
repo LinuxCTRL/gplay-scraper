@@ -71,13 +71,20 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 > continuation loop is kept (upstream parity) and exits gracefully — it will resume
 > working if Google re-enables the RPC.
 
-### Reviews
+### Reviews ✅
 
-- ☐ `src/types/reviews.ts` — `Review` model, `ReviewSort`
-- ☐ `src/core/parser/reviews-parser.ts` — parse + extract next-page token
-- ☐ Parser unit tests against fixture
-- ☐ `src/methods/reviews.ts` — batch pagination (50/batch), graceful stop when exhausted (upstream v1.0.6 fix)
-- ☐ `examples/reviews.ts`
+- ✅ `src/types/reviews.ts` — `Review` model (reviewId, userName, userImage, content, score, thumbsUpCount, at, appVersion)
+- ✅ `src/core/parser/reviews-parser.ts` — oCPfdb response parser (reviews at `inner[0]`, token at `inner.at(-2).at(-1)`, empty dataset on unparseable bodies — upstream `return_empty` parity)
+- ✅ Parser unit tests against fixture (50 WhatsApp reviews, UUID ids, ISO timestamps, HTML-stripped content)
+- ✅ `src/methods/reviews.ts` — `oCPfdb` batchexecute loop (50/batch, `min(50, remaining)` last batch), sort NEWEST/RELEVANT/RATING, 404 → `ReviewsNotFoundError`, graceful stop on empty batch / missing token
+- ✅ `examples/reviews.ts`
+- ✅ Live smoke test passed (120 reviews across 3 batches, all 3 sorts, fr locale, missing app → `[]`)
+
+> Deviations from upstream: `at` is an ISO 8601 **UTC** string (`Date.toISOString()`) instead of
+> Python's naive local-time `isoformat()`; HTTP 404 maps to `ReviewsNotFoundError` (upstream raises
+> `AppNotFoundError` with a "reviews not found" message — same message, cleaner class). Live
+> behavior note (2026-11): a nonexistent app id gets HTTP 200 with `[null, null, …]` from the RPC,
+> so `reviews()` returns `[]` rather than throwing — matching upstream's break-on-empty loop.
 
 ### Wrap-up
 

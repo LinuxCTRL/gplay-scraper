@@ -45,12 +45,15 @@ export {
 export type { ImageSize, ReviewSort, Collection, LocaleOptions } from "./types/common";
 export type { AppInfo, RatingsHistogram, Permissions } from "./types/app";
 export type { SearchApp, SearchPrice } from "./types/search";
+export type { Review } from "./types/reviews";
 
 // ── Methods ─────────────────────────────────────────────────────────────────
 export { app } from "./methods/app";
 export type { AppOptions } from "./methods/app";
 export { search } from "./methods/search";
 export type { SearchOptions } from "./methods/search";
+export { reviews } from "./methods/reviews";
+export type { ReviewsOptions } from "./methods/reviews";
 
 // ── Parsing internals (advanced use) ────────────────────────────────────────
 export {
@@ -64,6 +67,7 @@ export {
   parseExactMatchCard,
   parseSearchContinuation,
 } from "./core/parser/search-parser";
+export { parseReview, parseReviewsResponse } from "./core/parser/reviews-parser";
 
 // ── Parsing internals (advanced use) ────────────────────────────────────────
 export {

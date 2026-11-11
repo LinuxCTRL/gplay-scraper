@@ -33,8 +33,11 @@ export function buildBatchexecuteBody(rpcId: string, payload: unknown): string {
 
 /** Query parameters for {@link batchexecuteUrl}. */
 export interface BatchexecuteUrlOptions {
-  /** RPC id(s), comma-separated for multi-RPC requests. */
-  rpcIds: string;
+  /**
+   * RPC id(s), comma-separated for multi-RPC requests. Omitted by RPCs that
+   * address the payload directly (reviews' `oCPfdb`).
+   */
+  rpcIds?: string;
   /** Language code. */
   lang?: string;
   /** Country code. */
@@ -45,7 +48,8 @@ export interface BatchexecuteUrlOptions {
 
 /** Builds a batchexecute URL with the standard parameter set. */
 export function batchexecuteUrl(options: BatchexecuteUrlOptions): string {
-  const params = new URLSearchParams({ rpcids: options.rpcIds });
+  const params = new URLSearchParams();
+  if (options.rpcIds !== undefined) params.set("rpcids", options.rpcIds);
   if (options.sourcePath !== undefined) params.set("source-path", options.sourcePath);
   if (options.lang !== undefined) params.set("hl", options.lang);
   if (options.country !== undefined) params.set("gl", options.country);
