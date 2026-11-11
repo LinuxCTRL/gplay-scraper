@@ -41,13 +41,19 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 
 ## Phase 2 — MVP methods
 
-### App
+### App ✅
 
-- ☐ `src/types/app.ts` — `AppInfo` model (audit field list vs upstream `output/app_example.json`)
-- ☐ `src/core/parser/app-parser.ts` — ds:5 JSON → `AppInfo` (65+ fields via `nestedLookup` + element-spec paths from upstream `models/element_specs.py`)
-- ☐ Parser unit tests against fixture
-- ☐ `src/methods/app.ts` — validation, options, `AppNotFoundError`
-- ☐ `examples/app.ts`
+- ✅ `src/types/app.ts` — `AppInfo` model (65+ fields; shape follows upstream `format_app_data`)
+- ✅ `src/utils/phone-prefixes.ts` — 611-entry prefix table (generated from upstream `constants.py`)
+- ✅ `src/utils/publisher-country.ts` — `phoCount`/`addCount`/`getPublisherCountry`
+- ✅ `src/utils/metrics.ts` — app age, daily/monthly install rates
+- ✅ `src/core/element-specs.ts` — spec/extractSpec mechanism + `APP_SPECS` (all upstream ds:5 paths, multi-level fallbacks)
+- ✅ `src/core/parser/app-parser.ts` — ds:5 → `AppInfo` pipeline (zero-fills, metrics, rating fallback)
+- ✅ Parser unit tests against fixture (WhatsApp: score 4.62, 10B+ installs, histogram, 13 permission categories)
+- ✅ `src/methods/app.ts` — validation, 404 → `AppNotFoundError`, locale-less fallback refill
+- ✅ `src/methods/shared.ts` — `resolveChain`/`buildUrl` helpers
+- ✅ `examples/app.ts`
+- ✅ Live smoke test passed (Spotify, paid LIMBO pricing, 404 error mapping)
 
 ### Search
 

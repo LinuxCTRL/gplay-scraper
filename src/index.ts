@@ -43,6 +43,27 @@ export {
 
 // ── Types ───────────────────────────────────────────────────────────────────
 export type { ImageSize, ReviewSort, Collection, LocaleOptions } from "./types/common";
+export type { AppInfo, RatingsHistogram, Permissions } from "./types/app";
+
+// ── Methods ─────────────────────────────────────────────────────────────────
+export { app } from "./methods/app";
+export type { AppOptions } from "./methods/app";
+
+// ── Parsing internals (advanced use) ────────────────────────────────────────
+export {
+  APP_SPECS,
+  extractSpec,
+  parsePermissions,
+  spec,
+  type ElementSpec,
+  type SpecPath,
+} from "./core/element-specs";
+export {
+  parseAppData,
+  finalizeAppData,
+  applyRatingFallback,
+  missingRatingFields,
+} from "./core/parser/app-parser";
 
 // ── HTTP layer ───────────────────────────────────────────────────────────────
 export { FetchClient } from "./http/fetch-client";
