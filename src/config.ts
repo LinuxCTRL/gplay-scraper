@@ -14,8 +14,8 @@ export const ENDPOINTS = {
   appDetails: "/store/apps/details",
   /** Undocumented batchexecute RPC endpoint. */
   batchexecute: "/_/PlayStoreUi/data/batchexecute",
-  /** Search page (HTML). */
-  search: "/work/search",
+  /** Search page (HTML). Upstream's `/work/search` is dead (302s away). */
+  search: "/store/search",
   /** Developer page for numeric developer ids. */
   developerNumeric: "/store/apps/dev",
   /** Developer page for string developer ids. */

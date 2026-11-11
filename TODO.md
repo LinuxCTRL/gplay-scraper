@@ -55,14 +55,21 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 - ✅ `examples/app.ts`
 - ✅ Live smoke test passed (Spotify, paid LIMBO pricing, 404 error mapping)
 
-### Search
+### Search ✅
 
-- ☐ `src/types/search.ts` — `SearchApp` model
-- ☐ `src/core/batchexecute.ts` — envelope builder, batchexecute walker, pagination token
-- ☐ `src/core/parser/search-parser.ts` — ds:4 dataset from `/store/search` (results at `data[0][1][0][22][0]`; paginate via `qnKhOb` batchexecute)
-- ☐ Parser unit tests against fixture
-- ☐ `src/methods/search.ts` — paginate until `count` reached
-- ☐ `examples/search.ts`
+- ✅ `src/types/search.ts` — `SearchApp` model (upstream field set + `genre`/`installs` bonuses)
+- ✅ `src/core/batchexecute.ts` — envelope builder/URL/parser for all RPC methods (XSSI prefix, nested payload strings)
+- ✅ `src/core/parser/search-parser.ts` — ds:4 sections, regular cards, featured "exact match" card (appId from URL), continuation payloads, pagination token
+- ✅ Parser unit tests against fixture (24 cards, token, paid-card/edge cases)
+- ✅ `src/methods/search.ts` — `/store/search` fetch, price filter, graceful `qnKhOb` continuation loop
+- ✅ `examples/search.ts`
+- ✅ Live smoke test passed (featured card for "whatsapp", paid filter, fr locale, 0-result query)
+
+> Pagination reality (2026-11): the modern search page serves ~24 results per page; the
+> legacy `qnKhOb` continuation RPC answers with an empty payload (verified against every
+> payload/param/cookie variant, and the reference JS library returns 24 too). The
+> continuation loop is kept (upstream parity) and exits gracefully — it will resume
+> working if Google re-enables the RPC.
 
 ### Reviews
 

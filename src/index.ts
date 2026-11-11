@@ -44,10 +44,26 @@ export {
 // ── Types ───────────────────────────────────────────────────────────────────
 export type { ImageSize, ReviewSort, Collection, LocaleOptions } from "./types/common";
 export type { AppInfo, RatingsHistogram, Permissions } from "./types/app";
+export type { SearchApp, SearchPrice } from "./types/search";
 
 // ── Methods ─────────────────────────────────────────────────────────────────
 export { app } from "./methods/app";
 export type { AppOptions } from "./methods/app";
+export { search } from "./methods/search";
+export type { SearchOptions } from "./methods/search";
+
+// ── Parsing internals (advanced use) ────────────────────────────────────────
+export {
+  buildBatchexecuteBody,
+  batchexecuteUrl,
+  parseBatchexecuteResponse,
+} from "./core/batchexecute";
+export {
+  parseSearchDataset,
+  parseSearchCard,
+  parseExactMatchCard,
+  parseSearchContinuation,
+} from "./core/parser/search-parser";
 
 // ── Parsing internals (advanced use) ────────────────────────────────────────
 export {
