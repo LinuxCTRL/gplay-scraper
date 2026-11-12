@@ -5,11 +5,13 @@
  *
  * Layout (live-verified 2026-11):
  * - numeric dev ids (served by `/store/apps/dev`) place the app list at
- *   `data[0][1][0][21][0]` (10 apps on Google LLC's page),
+ *   `data[0][1][0][21][0]` (10 apps on Google LLC's page), each entry being
+ *   the 30-slot card tuple itself,
  * - string dev ids (served by `/store/apps/developer`) at
- *   `data[0][1][0][22][0]` (20 apps on Google LLC's page),
- * - each list entry is a 30-slot card tuple; the {@link CLUSTER_SPECS} paths
- *   are relative to it,
+ *   `data[0][1][0][22][0]` (20 apps on Google LLC's page), each entry
+ *   wrapping the card tuple in a one-element list — a layout upstream's
+ *   spec-only extraction silently drops (its string-id branch yields `[]`),
+ * - the {@link CLUSTER_SPECS} paths are relative to the card tuple,
  * - the page carries only the first batch: the "More by …" continuation
  *   token next to the list (`[21][1][3][1]`) is not followed — upstream
  *   parity.
@@ -75,6 +77,19 @@ export function parseClusterCard(card: unknown): ClusterApp | undefined {
 }
 
 /**
+ * Selects a card tuple from a list entry. Numeric dev pages put cards
+ * directly in the list; string dev pages wrap each card in a one-element
+ * list. Trying the entry itself first and then its first child covers both
+ * layouts without positional sniffing (a wrapper's `[0][0]` slot is an
+ * array, so it never parses as a card directly).
+ */
+function parseEntry(entry: unknown): ClusterApp | undefined {
+  const direct = parseClusterCard(entry);
+  if (direct !== undefined) return direct;
+  return Array.isArray(entry) ? parseClusterCard(entry[0]) : undefined;
+}
+
+/**
  * Parses a raw `ds:3` developer page dataset into its app cards.
  *
  * @param ds3Raw Object literal extracted from the page's `AF_initDataCallback`.
@@ -90,8 +105,8 @@ export function parseDeveloperApps(ds3Raw: string, devId: string): ClusterApp[] 
   if (!Array.isArray(appsData)) return [];
 
   const apps: ClusterApp[] = [];
-  for (const card of appsData) {
-    const app = parseClusterCard(card);
+  for (const entry of appsData) {
+    const app = parseEntry(entry);
     if (app !== undefined) apps.push(app);
   }
   return apps;

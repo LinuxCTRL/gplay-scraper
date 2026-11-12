@@ -101,9 +101,31 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 
 ## Phase 3 — Remaining method types
 
-- ☐ `developer()` — `src/types/developer.ts`, developer page fetch (numeric + string dev id), parser, method, example, tests
+- ✅ `developer()` — `src/types/cluster.ts`, developer page fetch (numeric + string dev id), parser, method, example, tests
 - ☐ `similar()` — similar-apps cluster page, parser, method, example, tests
 - ☐ `list()` — collection/category URL builder (TOP_FREE/TOP_PAID/TOP_GROSSING × categories), parser, method, example, tests
+
+### Developer ✅
+
+- ✅ `src/types/cluster.ts` — one `ClusterApp` model (11 fields) aliased as `DeveloperApp` / `SimilarApp`
+- ✅ `src/core/element-specs.ts` — `CLUSTER_SPECS` (upstream `Developer` spec, paths relative to the 30-slot card tuple)
+- ✅ `src/core/parser/developer-parser.ts` — `isNumericDevId`, `parseClusterCard`, `parseDeveloperApps`; id shape selects the app-list path (numeric `[0][1][0][21][0]`, string `[0][1][0][22][0]`)
+- ✅ `src/methods/developer.ts` — endpoint selection (`/store/apps/dev` vs `/store/apps/developer`), `+` encoding fix, 404 → `DeveloperNotFoundError`, `count` sliced client-side (default 100)
+- ✅ `src/utils/json.ts` — shared two-tier payload repair `parseInitDataPayload` (now used by ds:3/ds:4/ds:5 parsers)
+- ✅ Fixtures: `developer-numeric.html.gz` (10 apps) + `developer-string.html.gz` (20 apps), Google LLC
+- ✅ Parser + method tests (16 + 9, offline) and live smoke (numeric portfolio, named id, fr locale, missing dev → `DeveloperNotFoundError`)
+- ✅ `examples/developer.ts`
+
+> Layout reality (2026-11): numeric dev pages put the card tuple directly in the list
+> (10 apps on Google LLC's page); named dev pages wrap each card in a one-element list
+> (20 apps). Upstream's spec-only extraction silently drops wrapped cards, so its
+> string-id branch returns `[]` against today's layout — `parseEntry` tries the entry
+> and then its first child, which handles both.
+>
+> Deviations from upstream: (1) wrapped-card fix above; (2) a literal `+` in a name id is
+> sent raw — `%2B` is answered with HTTP 404 by the store, so upstream's `quote()` breaks
+> `+` ids; (3) the page carries only the first batch ("More by …" continuation token at
+> `[21][1][3][1]` is not followed, upstream parity), so `count` only caps the result.
 
 ### Suggest ✅
 
@@ -120,7 +142,7 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 > suggestions get HTTP 200 with a `null` terms slot → `[]`. Upstream's decorator stack swallows
 > parse errors into `[]` at the method level; we throw `DataParsingError` instead (explicit-error
 > convention), keeping `[]` for the legitimate "no suggestions" answers.
-- ☐ `suggestNested()` — recursive suggest
+- ✅ `suggestNested()` — recursive suggest
 - ☐ Cross-method live smoke suite for all 7 method types
 
 ## Phase 4 — Polish & ship

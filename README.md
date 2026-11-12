@@ -2,7 +2,7 @@
 
 TypeScript library for scraping the Google Play Store — no API keys required. A port of [Mohammedcha/gplay-scraper](https://github.com/Mohammedcha/gplay-scraper) (Python) to Bun/TypeScript.
 
-> 🚧 **Status: MVP+ (v0.1.x).** `app()`, `search()`, `reviews()` and `suggest()`/`suggestNested()` are live-verified; the remaining method groups (developer, similar, list) land next — see [TODO.md](./TODO.md).
+> 🚧 **Status: MVP+ (v0.1.x).** `app()`, `search()`, `reviews()`, `suggest()`/`suggestNested()` and `developer()` are live-verified; the remaining method groups (similar, list) land next — see [TODO.md](./TODO.md).
 >
 > 📐 Architecture and the full 7-method plan live in [PLAN.md](./PLAN.md) / [MVP.md](./MVP.md).
 
@@ -16,7 +16,7 @@ bun add gplay-scraper
 ## Quick start
 
 ```ts
-import { app, search, reviews } from "gplay-scraper";
+import { app, search, reviews, suggest, developer } from "gplay-scraper";
 
 // Full app details — 65+ typed fields
 const info = await app("com.whatsapp", { lang: "en", country: "us" });
@@ -33,6 +33,10 @@ console.log(userReviews[0].userName, userReviews[0].score, userReviews[0].conten
 // Search suggestions — autocomplete for keyword research
 const suggestions = await suggest("fitness");
 console.log(suggestions);
+
+// Developer portfolio — numeric id or developer name
+const published = await developer("Google LLC", { count: 10 });
+console.log(published.map((a) => a.title));
 ```
 
 Standalone functions create a fresh HTTP chain per call. To share configuration (custom adapters, timeouts, rate limiting) across calls, use the facade:
@@ -103,12 +107,29 @@ Fetches suggestions for a term, then suggestions for each of those suggestions (
 
 Throws `SuggestNotFoundError` (HTTP 404) and `DataParsingError` (unparseable response); queries with no suggestions return `[]`.
 
+### `developer(devId, options?) → Promise<DeveloperApp[]>`
+
+Fetches a developer's Play Store page and returns their app cards. The id may be numeric (`"5700313618786177705"`, served by `/store/apps/dev`) or a name (`"Google LLC"`, served by `/store/apps/developer`).
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `count` | `number` | `100` | Maximum number of apps. |
+| `lang` / `country` / `httpClient` | | | See `app()`. |
+
+Each `DeveloperApp` carries `appId`, `title`, `description`, `icon`, `developer`, `score`/`scoreText`, `price`/`currency`, `free` and `url`.
+
+> **First batch only (Nov 2026):** the page embeds just the first batch of a developer's catalog (10 cards for the numeric layout, 20 for the named layout) and the "More by …" continuation is not followed — upstream parity. `count` caps the result but cannot extend beyond what the page serves.
+>
+> **Encoding note:** a literal `+` in a name id is sent raw (`Google+LLC`) — the store answers `%2B` with HTTP 404. Upstream's `quote()` emits `%2B`, so `+` ids fail there; we re-encode pluses back to `+`.
+
+Throws `DeveloperNotFoundError` (HTTP 404), `InvalidInputError` (empty id, invalid count/locale) and `DataParsingError`.
+
 ### Errors
 
 All errors extend `GPlayScraperError`:
 
 - `InvalidInputError` — empty app id/query, invalid count/sort/locale.
-- `AppNotFoundError` / `ReviewsNotFoundError` / `SuggestNotFoundError` — resource does not exist (HTTP 404).
+- `AppNotFoundError` / `ReviewsNotFoundError` / `SuggestNotFoundError` / `DeveloperNotFoundError` — resource does not exist (HTTP 404).
 - `NetworkError` (+ `TimeoutError`, `HttpStatusError`, `RateLimitError`) — transport failures; `retryable` flag set where applicable.
 - `DataParsingError` — page/payload could not be parsed.
 
@@ -139,6 +160,7 @@ bun run examples/app.ts      # full AppInfo as JSON
 bun run examples/search.ts   # search results + featured card
 bun run examples/reviews.ts  # paginated, sorted reviews
 bun run examples/suggest.ts  # search suggestions + nested suggestions
+bun run examples/developer.ts # developer portfolio (numeric + named ids)
 ```
 
 ## Development

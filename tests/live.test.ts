@@ -10,12 +10,13 @@
  * 2. search() returns the requested count with complete cards,
  * 3. reviews() paginates and stops gracefully when fewer reviews exist,
  * 4. rate limiting observably delays consecutive requests,
- * 5. missing apps throw AppNotFoundError (not a parse error).
+ * 5. missing apps throw AppNotFoundError (not a parse error),
+ * 6. suggest()/suggestNested(), developer() and the facade round-trip live.
  */
 
 import { describe, expect, test } from "bun:test";
-import { app, search, reviews, suggest, suggestNested, GPlayScraper } from "../src/index";
-import { AppNotFoundError } from "../src/errors";
+import { app, search, reviews, suggest, suggestNested, developer, GPlayScraper } from "../src/index";
+import { AppNotFoundError, DeveloperNotFoundError } from "../src/errors";
 import type { AppInfo } from "../src/types/app";
 
 /** Small published app with far fewer than 500 reviews. */
@@ -148,5 +149,34 @@ describe.skipIf(!process.env.GPLAY_LIVE)("live smoke tests", () => {
       expect(Array.isArray(subs)).toBe(true);
       expect(subs.length).toBeGreaterThan(0);
     }
+  });
+
+  test("developer() parses a numeric dev portfolio", async () => {
+    const apps = await developer("5700313618786177705");
+
+    expect(apps.length).toBeGreaterThan(0);
+    const first = apps[0]!;
+    expect(first.appId).toMatch(/^[\w.]+$/);
+    expect(first.title).toBeTruthy();
+    expect(first.developer).toBe("Google LLC");
+    expect(first.url).toContain("https://play.google.com/store/apps/details?id=");
+    expect(typeof first.price).toBe("number");
+    expect(typeof first.free).toBe("boolean");
+    expect(first.scoreText).toMatch(/^\d\.\d$/);
+  });
+
+  test("developer() resolves a string dev id (wrapped-card layout)", async () => {
+    const apps = await developer("Google LLC", { count: 5 });
+
+    expect(apps.length).toBe(5);
+    for (const app of apps) {
+      expect(app.appId).toBeTruthy();
+      expect(app.title).toBeTruthy();
+      expect(app.developer).toBe("Google LLC");
+    }
+  });
+
+  test("developer() maps a missing developer to DeveloperNotFoundError", async () => {
+    await expect(developer("9999999999999999999")).rejects.toBeInstanceOf(DeveloperNotFoundError);
   });
 });
