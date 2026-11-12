@@ -2,7 +2,7 @@
 
 TypeScript library for scraping the Google Play Store — no API keys required. A port of [Mohammedcha/gplay-scraper](https://github.com/Mohammedcha/gplay-scraper) (Python) to Bun/TypeScript.
 
-> 🚧 **Status: MVP+ (v0.1.x).** `app()`, `search()`, `reviews()`, `suggest()`/`suggestNested()`, `developer()` and `similar()` are live-verified; `list()` lands next — see [TODO.md](./TODO.md).
+> 🚧 **Status: MVP+ (v0.1.x).** All seven method groups — `app()`, `search()`, `reviews()`, `suggest()`/`suggestNested()`, `developer()`, `similar()` and `list()` — are live-verified.
 >
 > 📐 Architecture and the full 7-method plan live in [PLAN.md](./PLAN.md) / [MVP.md](./MVP.md).
 
@@ -16,7 +16,7 @@ bun add gplay-scraper
 ## Quick start
 
 ```ts
-import { app, search, reviews, suggest, developer, similar } from "gplay-scraper";
+import { app, search, reviews, suggest, developer, similar, list } from "gplay-scraper";
 
 // Full app details — 65+ typed fields
 const info = await app("com.whatsapp", { lang: "en", country: "us" });
@@ -41,6 +41,10 @@ console.log(published.map((a) => a.title));
 // Similar apps — related/competitor discovery
 const related = await similar("com.whatsapp", { count: 10 });
 console.log(related.map((a) => a.title));
+
+// Top charts — collection × category
+const topGames = await list("TOP_FREE", { category: "GAME", count: 20 });
+console.log(topGames.map((a) => `${a.title} (${a.installs})`));
 ```
 
 Standalone functions create a fresh HTTP chain per call. To share configuration (custom adapters, timeouts, rate limiting) across calls, use the facade:
@@ -141,12 +145,28 @@ The cluster page serves one batch (up to 50 apps for WhatsApp at the time of wri
 
 Throws `AppNotFoundError` (app page HTTP 404), `ClusterNotFoundError` (cluster page HTTP 404), `InvalidInputError` (empty app id, invalid count/locale) and `DataParsingError` (unparseable cluster page).
 
+### `list(collection?, options?) → Promise<ListApp[]>`
+
+Fetches a Play Store top chart via the internal `vyAe2` batchexecute RPC. `collection` is one of `"TOP_FREE"` (default), `"TOP_PAID"` or `"TOP_GROSSING"`; `category` is the store token, e.g. `"APPLICATION"` (all apps, default), `"GAME"` or `"SOCIAL"` (case-insensitive).
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `category` | `string` | `"APPLICATION"` | Store category token. |
+| `count` | `number` | `100` | Maximum number of apps. |
+| `lang` / `country` / `httpClient` | | | See `app()`. |
+
+Each `ListApp` extends the card model with `screenshots` (URL array), `genre` and `installs`, alongside `appId`, `title`, `description`, `icon`, `developer`, `score`/`scoreText`, `price`/`currency`, `free` and `url`. Prices are in major currency units (`6.99`, not micros).
+
+> **Server cap (Nov 2026):** the RPC serves a single batch capped at ~200 apps, so larger `count` values return at most that many.
+
+Throws `ListNotFoundError` (HTTP 404 or an empty/null RPC payload — e.g. an unknown category), `InvalidInputError` (unknown collection, empty/malformed category, invalid count/locale) and `DataParsingError` (non-batchexecute response).
+
 ### Errors
 
 All errors extend `GPlayScraperError`:
 
 - `InvalidInputError` — empty app id/query, invalid count/sort/locale.
-- `AppNotFoundError` / `ReviewsNotFoundError` / `SuggestNotFoundError` / `DeveloperNotFoundError` / `ClusterNotFoundError` — resource does not exist (HTTP 404).
+- `AppNotFoundError` / `ReviewsNotFoundError` / `SuggestNotFoundError` / `DeveloperNotFoundError` / `ClusterNotFoundError` / `ListNotFoundError` — resource does not exist (HTTP 404 or empty payload).
 - `NetworkError` (+ `TimeoutError`, `HttpStatusError`, `RateLimitError`) — transport failures; `retryable` flag set where applicable.
 - `DataParsingError` — page/payload could not be parsed.
 
@@ -179,6 +199,7 @@ bun run examples/reviews.ts  # paginated, sorted reviews
 bun run examples/suggest.ts  # search suggestions + nested suggestions
 bun run examples/developer.ts # developer portfolio (numeric + named ids)
 bun run examples/similar.ts   # similar apps for an app id
+bun run examples/list.ts      # top charts (free/paid × category)
 ```
 
 ## Development

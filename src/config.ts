@@ -48,6 +48,10 @@ export const DEFAULTS = {
   developerCount: 100,
   /** Default number of similar apps to fetch. */
   similarCount: 100,
+  /** Default top-chart collection. */
+  listCollection: "TOP_FREE" as Collection,
+  /** Default top-chart category. */
+  listCategory: "APPLICATION",
   /** Default number of list (top chart) apps to fetch. */
   listCount: 100,
   /** Default number of suggestions to fetch. */

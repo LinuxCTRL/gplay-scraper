@@ -48,6 +48,7 @@ export type { AppInfo, RatingsHistogram, Permissions } from "./types/app";
 export type { SearchApp, SearchPrice } from "./types/search";
 export type { Review } from "./types/reviews";
 export type { ClusterApp, DeveloperApp, SimilarApp } from "./types/cluster";
+export type { ListApp } from "./types/list";
 
 // ── Methods ─────────────────────────────────────────────────────────────────
 export { app } from "./methods/app";
@@ -60,6 +61,8 @@ export { developer } from "./methods/developer";
 export type { DeveloperOptions } from "./methods/developer";
 export { similar } from "./methods/similar";
 export type { SimilarOptions } from "./methods/similar";
+export { list } from "./methods/list";
+export type { ListOptions } from "./methods/list";
 export { suggest, suggestNested } from "./methods/suggest";
 export type { SuggestOptions } from "./methods/suggest";
 
@@ -81,6 +84,8 @@ export {
 } from "./core/parser/search-parser";
 export { parseReview, parseReviewsResponse } from "./core/parser/reviews-parser";
 export { parseSuggestResponse } from "./core/parser/suggest-parser";
+export { parseListPayload } from "./core/parser/list-parser";
+export { buildListPayload, LIST_RPC_ID } from "./core/list-payload";
 export {
   extractClusterPath,
   isNumericDevId,
@@ -93,6 +98,7 @@ export {
 export {
   APP_SPECS,
   CLUSTER_SPECS,
+  LIST_SPECS,
   extractSpec,
   parsePermissions,
   spec,
@@ -100,6 +106,7 @@ export {
   type SpecPath,
   type AppSpecKey,
   type ClusterSpecKey,
+  type ListSpecKey,
 } from "./core/element-specs";
 export {
   parseAppData,

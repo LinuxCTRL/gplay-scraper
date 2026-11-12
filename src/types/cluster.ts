@@ -1,6 +1,6 @@
 /**
  * Result models for cluster-page methods: `developer()`, `similar()` and
- * (extended with ranking fields) `list()`.
+ * (extended with screenshots/genre/installs) `list()`.
  *
  * Play Store cluster pages — developer portfolios, similar-apps clusters
  * and top-chart lists — share one card layout. Upstream models it with two

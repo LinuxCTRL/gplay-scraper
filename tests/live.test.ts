@@ -11,12 +11,12 @@
  * 3. reviews() paginates and stops gracefully when fewer reviews exist,
  * 4. rate limiting observably delays consecutive requests,
  * 5. missing apps throw AppNotFoundError (not a parse error),
- * 6. suggest()/suggestNested(), developer(), similar() and the facade
+ * 6. suggest()/suggestNested(), developer(), similar(), list() and the facade
  *    round-trip live.
  */
 
 import { describe, expect, test } from "bun:test";
-import { app, search, reviews, suggest, suggestNested, developer, similar, GPlayScraper } from "../src/index";
+import { app, search, reviews, suggest, suggestNested, developer, similar, list, GPlayScraper } from "../src/index";
 import { AppNotFoundError, DeveloperNotFoundError } from "../src/errors";
 import type { AppInfo } from "../src/types/app";
 
@@ -204,5 +204,46 @@ describe.skipIf(!process.env.GPLAY_LIVE)("live smoke tests", () => {
   test("similar() respects count and maps missing apps to AppNotFoundError", async () => {
     expect(await similar("com.whatsapp", { count: 5 })).toHaveLength(5);
     await expect(similar("com.example.definitely.missing")).rejects.toBeInstanceOf(AppNotFoundError);
+  });
+
+  test("list() parses the default TOP_FREE/APPLICATION chart", async () => {
+    const apps = await list("TOP_FREE", { count: 10 });
+
+    expect(apps).toHaveLength(10);
+    const first = apps[0]!;
+    expect(first.appId).toMatch(/^[\w.]+$/);
+    expect(first.title).toBeTruthy();
+    expect(first.developer).toBeTruthy();
+    expect(first.url).toContain("https://play.google.com/store/apps/details?id=");
+    expect(first.icon).toStartWith("https://");
+    expect(first.screenshots.length).toBeGreaterThan(0);
+    expect(first.genre).toBeTruthy();
+    expect(first.installs).toBeTruthy();
+    expect(typeof first.score).toBe("number");
+    expect(first.scoreText).toMatch(/^\d\.\d$/);
+    expect(typeof first.price).toBe("number");
+    expect(typeof first.free).toBe("boolean");
+    expect(apps[0]!.free).toBe(true);
+  });
+
+  test("list() maps TOP_PAID to a paid chart and normalizes category casing", async () => {
+    const paid = await list("TOP_PAID", { category: "game", count: 3 });
+
+    expect(paid).toHaveLength(3);
+    for (const app of paid) {
+      expect(app.appId).toBeTruthy();
+      expect(app.title).toBeTruthy();
+      expect(app.free).toBe(false);
+      expect(app.price).toBeGreaterThan(0);
+      expect(app.currency).toBeTruthy();
+    }
+  });
+
+  test("list() supports the TOP_GROSSING collection", async () => {
+    const apps = await list("TOP_GROSSING", { category: "SOCIAL", count: 2 });
+
+    expect(apps).toHaveLength(2);
+    expect(apps[0]!.appId).toBeTruthy();
+    expect(apps[0]!.title).toBeTruthy();
   });
 });

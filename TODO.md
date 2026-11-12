@@ -103,13 +103,13 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 
 - ✅ `developer()` — `src/types/cluster.ts`, developer page fetch (numeric + string dev id), parser, method, example, tests
 - ✅ `similar()` — similar-apps cluster page, parser, method, example, tests
-- ☐ `list()` — collection/category URL builder (TOP_FREE/TOP_PAID/TOP_GROSSING × categories), parser, method, example, tests
+- ✅ `list()` — `vyAe2` chart RPC (TOP_FREE/TOP_PAID/TOP_GROSSING × categories), parser, method, example, tests
 
 ### Developer ✅
 
 - ✅ `src/types/cluster.ts` — one `ClusterApp` model (11 fields) aliased as `DeveloperApp` / `SimilarApp`
 - ✅ `src/core/element-specs.ts` — `CLUSTER_SPECS` (upstream `Developer` spec, paths relative to the 30-slot card tuple)
-- ✅ `src/core/parser/developer-parser.ts` — `isNumericDevId`, `parseClusterCard`, `parseDeveloperApps`; id shape selects the app-list path (numeric `[0][1][0][21][0]`, string `[0][1][0][22][0]`)
+- ✅ `src/core/parser/cluster-parser.ts` — `isNumericDevId`, `parseClusterCard`, `parseDeveloperApps`; id shape selects the app-list path (numeric `[0][1][0][21][0]`, string `[0][1][0][22][0]`)
 - ✅ `src/methods/developer.ts` — endpoint selection (`/store/apps/dev` vs `/store/apps/developer`), `+` encoding fix, 404 → `DeveloperNotFoundError`, `count` sliced client-side (default 100)
 - ✅ `src/utils/json.ts` — shared two-tier payload repair `parseInitDataPayload` (now used by ds:3/ds:4/ds:5 parsers)
 - ✅ Fixtures: `developer-numeric.html.gz` (10 apps) + `developer-string.html.gz` (20 apps), Google LLC
@@ -145,6 +145,30 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 > `&`; we scan for the first link in document order and capture the full href, decoding
 > `&amp;`. A page with no cluster link still returns `[]` (upstream parity).
 
+### List ✅
+
+- ✅ `src/types/list.ts` — `ListApp extends ClusterApp` plus `screenshots`, `genre`, `installs`
+- ✅ `src/core/element-specs.ts` — `LIST_SPECS` (upstream `List` spec, paths relative to the entry wrapper, card at `[0]`)
+- ✅ `src/core/list-payload.ts` — verbatim upstream `vyAe2` payload template + `buildListPayload` (count/cluster/category slots)
+- ✅ `src/core/parser/list-parser.ts` — payload list at `[0][1][0][28][0]`, keeps titled+identified entries, micros → major price units
+- ✅ `src/methods/list.ts` — `TOP_FREE`/`TOP_PAID`/`TOP_GROSSING` → `topselling_free`/`topselling_paid`/`topgrossing`, category trim+uppercase, `count` sliced client-side (default 100), 404 or null payload → `ListNotFoundError`
+- ✅ `src/gplay-scraper.ts` / `src/index.ts` — public `list()` + facade method + `ListApp`/`ListOptions` exports
+- ✅ Fixtures: `list-free.txt.gz` (TOP_FREE/APPLICATION, 5 apps) + `list-paid.txt.gz` (TOP_PAID/GAME, 3 paid apps with micros prices)
+- ✅ Parser + method tests (12 + 10, offline) and live smoke (default chart, paid chart with lowercase category, TOP_GROSSING)
+- ✅ `examples/list.ts`
+
+> Live probes (2026-11): upstream's fixed `vyAe2` payload still works unchanged; the chart
+> list sits at `payload[0][1][0][28][0]` and each entry wraps the card tuple at index 0
+> (`[card, metadata, 0]`). The `at=` token is not required. Category tokens are uppercase
+> (`APPLICATION`, `GAME`, `SOCIAL`); a lowercase or unknown category yields HTTP 200 with a
+> null payload, mapped to `ListNotFoundError`. The server caps a single batch at ~200 apps
+> (a `count` of 500 returned 200), so `count` can only cap the batch.
+>
+> Deviations from upstream: upstream normalizes the collection through `CLUSTER_NAMES` but
+> silently tolerates unknown values; we validate against `COLLECTION_CLUSTERS` and throw
+> `InvalidInputError`. The category is trimmed/uppercased before the request. A null RPC
+> payload maps to `ListNotFoundError` instead of a decorated empty list.
+
 ### Suggest ✅
 
 - ✅ `src/core/parser/suggest-parser.ts` — IJ4APc response parser (terms at `inner[0][0]`, each tuple's `[0]`; null payload or null terms slot → `[]`; non-batchexecute bodies throw `DataParsingError`)
@@ -161,12 +185,12 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 > parse errors into `[]` at the method level; we throw `DataParsingError` instead (explicit-error
 > convention), keeping `[]` for the legitimate "no suggestions" answers.
 - ✅ `suggestNested()` — recursive suggest
-- ☐ Cross-method live smoke suite for all 7 method types
+- ✅ Cross-method live smoke suite for all 7 method types
 
 ## Phase 4 — Polish & ship
 
-- ☐ README: full API reference, options tables, error guide, badge/branding
-- ☐ `examples/` — complete set, one per method type
+- ✅ README: full API reference, options tables, error guide, badge/branding
+- ✅ `examples/` — complete set, one per method type
 - ☐ Packaging: decide source-publish vs `tsc` build; set `exports`/`types`; prep `files`
 - ☐ GitHub Actions CI: typecheck + offline tests on push/PR
 - ☐ LICENSE (MIT) + attribution to upstream project

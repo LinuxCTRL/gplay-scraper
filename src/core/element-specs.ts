@@ -320,3 +320,39 @@ export const CLUSTER_SPECS = {
 } as const satisfies Record<string, ElementSpec>;
 
 export type ClusterSpecKey = keyof typeof CLUSTER_SPECS;
+
+// ── Top-chart list element specs ──────────────────────────────────────────────
+// Paths ported verbatim from upstream `ElementSpecs.List`. Unlike cluster
+// cards, each list entry wraps the card tuple at index 0 (`[card, …, …]`), so
+// every path starts with `0`.
+
+/** Top-chart entry fields (screenshots, genre and installs on top of cards). */
+export const LIST_SPECS = {
+  title: spec([0, 3]),
+  appId: spec([0, 0, 0]),
+  icon: spec([0, 1, 3, 2]),
+  screenshots: spec(
+    [0, 2],
+    (container: unknown) =>
+      Array.isArray(container)
+        ? container
+            .map((item) => nestedLookup(item, [3, 2]))
+            .filter((url): url is string => typeof url === "string" && url.length > 0)
+        : [],
+    [],
+  ),
+  developer: spec([0, 14]),
+  genre: spec([0, 5]),
+  installs: spec([0, 15]),
+  currency: spec([0, 8, 1, 0, 1]),
+  price: spec([0, 8, 1, 0, 0], microsToMajor),
+  free: spec([0, 8, 1, 0, 0], (micros: unknown) => micros === 0),
+  description: spec([0, 13, 1], (s: unknown) => unescapeText(s as string)),
+  scoreText: spec([0, 4, 0]),
+  score: spec([0, 4, 1]),
+  url: spec([0, 10, 4, 2], (path: unknown) =>
+    typeof path === "string" && path.length > 0 ? `${PLAY_STORE_BASE_URL}${path}` : undefined,
+  ),
+} as const satisfies Record<string, ElementSpec>;
+
+export type ListSpecKey = keyof typeof LIST_SPECS;

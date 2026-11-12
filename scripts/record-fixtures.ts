@@ -14,12 +14,18 @@
  *                              (apps at ds:3 [0,1,0,22,0])
  * - similar.html.gz          — similar-apps cluster page linked from the
  *                              com.whatsapp details page (ds:3 [0,1,0,21,0])
+ * - list-free.txt.gz         — vyAe2 top-chart response (TOP_FREE/APPLICATION,
+ *                              5 apps, list at payload [0,1,0,28,0])
+ * - list-paid.txt.gz         — vyAe2 top-chart response (TOP_PAID/GAME,
+ *                              3 apps — carries a micros price)
  */
 
 import { gzipSync } from "node:zlib";
 import { HttpClientChain } from "../src/http/chain";
 import { PLAY_STORE_BASE_URL } from "../src/config";
 import { extractClusterPath } from "../src/core/parser/cluster-parser";
+import { buildBatchexecuteBody } from "../src/core/batchexecute";
+import { buildListPayload, LIST_RPC_ID } from "../src/core/list-payload";
 
 const APP_ID = "com.whatsapp";
 const LANG = "en";
@@ -105,6 +111,19 @@ async function run(): Promise<void> {
   );
   if (!similarResponse.body.includes("ds:3")) throw new Error("similar cluster page has no ds:3 payload");
   await save("similar.html.gz", similarResponse.body);
+
+  // 7. Top charts (vyAe2). Requests reuse the library's payload builder, so
+  //    the fixtures pin the exact payload shape the method sends.
+  const listUrl = `${PLAY_STORE_BASE_URL}/_/PlayStoreUi/data/batchexecute?rpcids=${LIST_RPC_ID}&source-path=%2Fstore%2Fapps&hl=${LANG}&gl=${COUNTRY}`;
+  const recordList = async (name: string, cluster: string, category: string, count: number) => {
+    const response = await chain.post(listUrl, buildBatchexecuteBody(LIST_RPC_ID, buildListPayload(cluster, category, count)), {
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    });
+    if (!response.body.includes(LIST_RPC_ID)) throw new Error(`${name}: response looks wrong`);
+    await save(name, response.body);
+  };
+  await recordList("list-free.txt.gz", "topselling_free", "APPLICATION", 5);
+  await recordList("list-paid.txt.gz", "topselling_paid", "GAME", 3);
 
   console.log("\nDone. Fixtures recorded against the live Play Store.");
 }
