@@ -2,7 +2,7 @@
 
 TypeScript library for scraping the Google Play Store — no API keys required. A port of [Mohammedcha/gplay-scraper](https://github.com/Mohammedcha/gplay-scraper) (Python) to Bun/TypeScript.
 
-> 🚧 **Status: MVP+ (v0.1.x).** All seven method groups — `app()`, `search()`, `reviews()`, `suggest()`/`suggestNested()`, `developer()`, `similar()` and `list()` — are live-verified.
+> 🚧 **Status: MVP+ (v0.2.0).** All seven method groups — `app()`, `search()`, `reviews()`, `suggest()`/`suggestNested()`, `developer()`, `similar()` and `list()` — are live-verified.
 >
 > 📐 Architecture and the full 7-method plan live in [PLAN.md](./PLAN.md) / [MVP.md](./MVP.md).
 
@@ -10,8 +10,12 @@ TypeScript library for scraping the Google Play Store — no API keys required. 
 
 ```bash
 bun add gplay-scraper
-# also works on Node.js ≥ 18 (global fetch)
+# or
+npm install gplay-scraper
 ```
+
+The package ships a single ESM bundle with type declarations and runs on Bun
+and Node.js ≥ 18 (global `fetch`).
 
 ## Quick start
 
@@ -209,6 +213,7 @@ bun install         # install deps
 bun run typecheck   # type checking
 bun test            # offline tests (frozen fixtures, no network)
 GPLAY_LIVE=1 bun test  # + live smoke tests against the real Play Store
+bun run build       # dist/index.js + dist/index.d.ts (tsup)
 ```
 
 ## License

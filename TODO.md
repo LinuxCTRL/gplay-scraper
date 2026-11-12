@@ -191,10 +191,11 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 
 - ✅ README: full API reference, options tables, error guide, badge/branding
 - ✅ `examples/` — complete set, one per method type
-- ☐ Packaging: decide source-publish vs `tsc` build; set `exports`/`types`; prep `files`
-- ☐ GitHub Actions CI: typecheck + offline tests on push/PR
-- ☐ LICENSE (MIT) + attribution to upstream project
-- ☐ CHANGELOG.md; release `v0.1.0` (MVP) → `v0.2.0` (all methods) → publish to npm
+- ✅ Packaging: single-file ESM build via `tsup` (`dist/index.js` + `dist/index.d.ts`); `exports`/`types`/`files` set; `cheerio` removed
+- ✅ GitHub Actions CI: typecheck + offline tests + build on push/PR
+- ✅ LICENSE (MIT) + attribution to upstream project
+- ✅ CHANGELOG.md; version bumped to `v0.2.0` (all methods)
+- ☐ Tag `v0.2.0` and publish to npm (`bun run build` + `npm publish`)
 - ☐ Post-publish: npm docs page / GitHub Pages (optional)
 
 ## Backlog / ideas (unscheduled)

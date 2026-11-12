@@ -5,7 +5,7 @@
  * groups land in Phase 2+ — see TODO.md.
  */
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 // ── Errors ──────────────────────────────────────────────────────────────────
 export {

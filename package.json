@@ -1,18 +1,29 @@
 {
   "name": "gplay-scraper",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TypeScript library for scraping the Google Play Store: app details, search, reviews, developer portfolios, top charts, similar apps, and search suggestions.",
   "type": "module",
-  "module": "src/index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
   "files": [
-    "src"
+    "dist"
   ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
+    "build": "tsup",
     "typecheck": "bun check",
-    "test": "bun test"
+    "test": "bun test",
+    "prepublishOnly": "bun run typecheck && bun test && bun run build"
   },
   "keywords": [
     "google-play",
@@ -26,9 +37,7 @@
   "license": "MIT",
   "devDependencies": {
     "@types/bun": "latest",
-    "typescript": "^7"
-  },
-  "dependencies": {
-    "cheerio": "^1.2.0"
+    "tsup": "^9.0.0",
+    "typescript": "^6"
   }
 }
