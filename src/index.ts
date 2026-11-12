@@ -58,6 +58,8 @@ export { reviews } from "./methods/reviews";
 export type { ReviewsOptions } from "./methods/reviews";
 export { developer } from "./methods/developer";
 export type { DeveloperOptions } from "./methods/developer";
+export { similar } from "./methods/similar";
+export type { SimilarOptions } from "./methods/similar";
 export { suggest, suggestNested } from "./methods/suggest";
 export type { SuggestOptions } from "./methods/suggest";
 
@@ -79,7 +81,13 @@ export {
 } from "./core/parser/search-parser";
 export { parseReview, parseReviewsResponse } from "./core/parser/reviews-parser";
 export { parseSuggestResponse } from "./core/parser/suggest-parser";
-export { parseClusterCard, parseDeveloperApps, isNumericDevId } from "./core/parser/developer-parser";
+export {
+  extractClusterPath,
+  isNumericDevId,
+  parseClusterCard,
+  parseDeveloperApps,
+  parseSimilarApps,
+} from "./core/parser/cluster-parser";
 
 // ── Parsing internals (advanced use) ────────────────────────────────────────
 export {

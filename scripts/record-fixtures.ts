@@ -12,11 +12,14 @@
  *                              id 5700313618786177705 (apps at ds:3 [0,1,0,21,0])
  * - developer-string.html.gz — /store/apps/developer page for "Google LLC"
  *                              (apps at ds:3 [0,1,0,22,0])
+ * - similar.html.gz          — similar-apps cluster page linked from the
+ *                              com.whatsapp details page (ds:3 [0,1,0,21,0])
  */
 
 import { gzipSync } from "node:zlib";
 import { HttpClientChain } from "../src/http/chain";
 import { PLAY_STORE_BASE_URL } from "../src/config";
+import { extractClusterPath } from "../src/core/parser/cluster-parser";
 
 const APP_ID = "com.whatsapp";
 const LANG = "en";
@@ -92,6 +95,16 @@ async function run(): Promise<void> {
   );
   if (!devString.body.includes("ds:3")) throw new Error("string developer page has no ds:3 payload");
   await save("developer-string.html.gz", devString.body);
+
+  // 6. Similar-apps cluster (ds:3). The app page embeds the cluster href;
+  //    fetching it yields the related-app cards.
+  const clusterPath = extractClusterPath(appResponse.body);
+  if (clusterPath === undefined) throw new Error("app page has no similar-apps cluster link");
+  const similarResponse = await chain.get(
+    `${PLAY_STORE_BASE_URL}${clusterPath}&hl=${LANG}&gl=${COUNTRY}`,
+  );
+  if (!similarResponse.body.includes("ds:3")) throw new Error("similar cluster page has no ds:3 payload");
+  await save("similar.html.gz", similarResponse.body);
 
   console.log("\nDone. Fixtures recorded against the live Play Store.");
 }

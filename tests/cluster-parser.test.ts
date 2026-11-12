@@ -1,7 +1,8 @@
 /**
- * Developer portfolio parser tests against the frozen ds:3 fixtures
- * (Google LLC, en/US — numeric and string id pages), plus synthetic cards
- * for layouts the live fixtures do not carry (paid apps, missing slots).
+ * Cluster-page parser tests against the frozen ds:3 fixtures — developer
+ * portfolios (Google LLC, en/US; numeric and string id pages) and a
+ * similar-apps cluster (WhatsApp, en/US) — plus synthetic cards for layouts
+ * the live fixtures do not carry (paid apps, missing slots).
  */
 
 import { describe, expect, test } from "bun:test";
@@ -11,10 +12,12 @@ import { extractInitDataCallback } from "../src/utils/init-data";
 import { parseInitDataPayload } from "../src/utils/json";
 import { nestedLookup } from "../src/utils/nested";
 import {
+  extractClusterPath,
   isNumericDevId,
   parseClusterCard,
   parseDeveloperApps,
-} from "../src/core/parser/developer-parser";
+  parseSimilarApps,
+} from "../src/core/parser/cluster-parser";
 
 /** Extracts the raw `ds:3` object literal from a fixture page. */
 async function ds3Of(fixture: string): Promise<string> {
@@ -194,5 +197,86 @@ describe("parseDeveloperApps (edge cases)", () => {
     const raw = "{key: 'ds:3', hash: '1', data:[null, [null, [null]]]}";
     expect(parseDeveloperApps(raw, "Google LLC")).toEqual([]);
     expect(parseDeveloperApps(raw, "5700313618786177705")).toEqual([]);
+  });
+});
+
+describe("parseSimilarApps (cluster fixture)", () => {
+  test("parses WhatsApp's 50 similar apps with the full card model", async () => {
+    const apps = parseSimilarApps(await ds3Of("similar.html.gz"));
+
+    expect(apps).toHaveLength(50);
+    const first = apps[0]!;
+    expect(first.appId).toBe("com.google.android.apps.messaging");
+    expect(first.title).toBe("Google Messages");
+    expect(first.developer).toBe("Google LLC");
+    expect(first.url).toBe(
+      "https://play.google.com/store/apps/details?id=com.google.android.apps.messaging",
+    );
+    expect(first.icon).toStartWith("https://play-lh.googleusercontent.com/");
+    expect(first.score).toBeGreaterThan(0);
+    expect(first.scoreText).toMatch(/^\d\.\d$/);
+    expect(first.price).toBe(0);
+    expect(first.free).toBe(true);
+    expect(first.currency).toBe("USD");
+    expect(typeof first.description).toBe("string");
+    expect(first.description!.length).toBeGreaterThan(20);
+
+    const last = apps.at(-1)!;
+    expect(last.appId).toBe("jp.naver.line.android");
+    expect(last.title).toBe("LINE: Calls & Messages");
+  });
+
+  test("every card exposes the typed core fields", async () => {
+    const apps = parseSimilarApps(await ds3Of("similar.html.gz"));
+
+    for (const app of apps) {
+      expect(typeof app.appId).toBe("string");
+      expect(typeof app.title).toBe("string");
+      expect(typeof app.url).toBe("string");
+      expect(app.url).toStartWith("https://play.google.com/store/apps/details?id=");
+      expect(typeof app.price).toBe("number");
+      expect(typeof app.free).toBe("boolean");
+    }
+  });
+
+  test("cluster entries are card tuples directly (layout pin)", async () => {
+    const data = parseInitDataPayload(await ds3Of("similar.html.gz"), "test");
+    const list = nestedLookup(data, [0, 1, 0, 21, 0]) as unknown[];
+
+    expect(list).toHaveLength(50);
+    const entry = list[0] as unknown[];
+    expect(entry.length).toBeGreaterThanOrEqual(29);
+    expect(nestedLookup(entry, [0, 0])).toBe("com.google.android.apps.messaging");
+    expect(nestedLookup(entry, [3])).toBe("Google Messages");
+  });
+
+  test("throws DataParsingError for an unparseable literal", () => {
+    expect(() => parseSimilarApps("no data here at all")).toThrowError(DataParsingError);
+  });
+
+  test("returns [] when the cluster serves no app list", () => {
+    const raw = "{key: 'ds:3', hash: '1', data:[null, [null, [null]]]}";
+    expect(parseSimilarApps(raw)).toEqual([]);
+  });
+});
+
+describe("extractClusterPath", () => {
+  test("finds the plain quoted cluster link on the app fixture", async () => {
+    const path = extractClusterPath(await loadFixture("app.html.gz"));
+
+    expect(path).toStartWith("/store/apps/collection/cluster?gsr=");
+    expect(path).toContain(":S:");
+    expect(path).not.toContain("&amp;");
+  });
+
+  test("decodes &quot; wrappers and &amp; entities", () => {
+    const html = `<a href=&quot;/store/apps/collection/cluster?gsr=abc&amp;hl=en&quot;>similar</a>`;
+
+    expect(extractClusterPath(html)).toBe("/store/apps/collection/cluster?gsr=abc&hl=en");
+  });
+
+  test("returns undefined when the page carries no cluster link", () => {
+    expect(extractClusterPath("<html><body>no similar apps</body></html>")).toBeUndefined();
+    expect(extractClusterPath("")).toBeUndefined();
   });
 });

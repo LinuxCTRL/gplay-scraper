@@ -37,5 +37,5 @@ export interface ClusterApp {
 /** An app in {@link "src/methods/developer" | developer()} results. */
 export type DeveloperApp = ClusterApp;
 
-/** An app in {@link "src/methods/similar" | similar()} results (Phase 3). */
+/** An app in {@link "src/methods/similar" | similar()} results. */
 export type SimilarApp = ClusterApp;

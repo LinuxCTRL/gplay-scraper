@@ -17,7 +17,7 @@ import type { LocaleOptions } from "../types/common";
 import type { DeveloperApp } from "../types/cluster";
 import { extractInitDataCallback } from "../utils/init-data";
 import { normalizeCountry, normalizeLang } from "../utils/lang-country";
-import { isNumericDevId, parseDeveloperApps } from "../core/parser/developer-parser";
+import { isNumericDevId, parseDeveloperApps } from "../core/parser/cluster-parser";
 import { isHttpStatus, resolveChain, type MethodBaseOptions } from "./shared";
 
 /** Options for {@link developer}. */

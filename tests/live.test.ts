@@ -11,11 +11,12 @@
  * 3. reviews() paginates and stops gracefully when fewer reviews exist,
  * 4. rate limiting observably delays consecutive requests,
  * 5. missing apps throw AppNotFoundError (not a parse error),
- * 6. suggest()/suggestNested(), developer() and the facade round-trip live.
+ * 6. suggest()/suggestNested(), developer(), similar() and the facade
+ *    round-trip live.
  */
 
 import { describe, expect, test } from "bun:test";
-import { app, search, reviews, suggest, suggestNested, developer, GPlayScraper } from "../src/index";
+import { app, search, reviews, suggest, suggestNested, developer, similar, GPlayScraper } from "../src/index";
 import { AppNotFoundError, DeveloperNotFoundError } from "../src/errors";
 import type { AppInfo } from "../src/types/app";
 
@@ -178,5 +179,30 @@ describe.skipIf(!process.env.GPLAY_LIVE)("live smoke tests", () => {
 
   test("developer() maps a missing developer to DeveloperNotFoundError", async () => {
     await expect(developer("9999999999999999999")).rejects.toBeInstanceOf(DeveloperNotFoundError);
+  });
+
+  test("similar() follows the app's cluster link and parses its cards", async () => {
+    const apps = await similar("com.whatsapp");
+
+    expect(apps.length).toBeGreaterThan(10);
+    const first = apps[0]!;
+    expect(first.appId).toMatch(/^[\w.]+$/);
+    expect(first.title).toBeTruthy();
+    expect(first.developer).toBeTruthy();
+    expect(first.url).toContain("https://play.google.com/store/apps/details?id=");
+    expect(first.icon).toStartWith("https://");
+    expect(typeof first.score).toBe("number");
+    expect(first.scoreText).toMatch(/^\d\.\d$/);
+    expect(typeof first.price).toBe("number");
+    expect(typeof first.free).toBe("boolean");
+    for (const app of apps.slice(0, 10)) {
+      expect(app.appId).toBeTruthy();
+      expect(app.title).toBeTruthy();
+    }
+  });
+
+  test("similar() respects count and maps missing apps to AppNotFoundError", async () => {
+    expect(await similar("com.whatsapp", { count: 5 })).toHaveLength(5);
+    await expect(similar("com.example.definitely.missing")).rejects.toBeInstanceOf(AppNotFoundError);
   });
 });

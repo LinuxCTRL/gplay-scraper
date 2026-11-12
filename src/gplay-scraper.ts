@@ -14,13 +14,14 @@ import { app, type AppOptions } from "./methods/app";
 import { reviews, type ReviewsOptions } from "./methods/reviews";
 import { search, type SearchOptions } from "./methods/search";
 import { developer, type DeveloperOptions } from "./methods/developer";
+import { similar, type SimilarOptions } from "./methods/similar";
 import { suggest, suggestNested, type SuggestOptions } from "./methods/suggest";
 import { HttpClientChain } from "./http/chain";
 import type { HttpClient } from "./http/types";
 import type { AppInfo } from "./types/app";
 import type { Review } from "./types/reviews";
 import type { SearchApp } from "./types/search";
-import type { DeveloperApp } from "./types/cluster";
+import type { DeveloperApp, SimilarApp } from "./types/cluster";
 
 /** Constructor options for {@link GPlayScraper}. */
 export interface GPlayScraperOptions {
@@ -90,5 +91,10 @@ export class GPlayScraper {
   /** Fetches the apps published by a developer. See {@link developer}. */
   developer(devId: string, options: FacadeOptions<DeveloperOptions> = {}): Promise<DeveloperApp[]> {
     return developer(devId, { ...options, httpClient: this.chain });
+  }
+
+  /** Fetches apps similar to a Play Store app. See {@link similar}. */
+  similar(appId: string, options: FacadeOptions<SimilarOptions> = {}): Promise<SimilarApp[]> {
+    return similar(appId, { ...options, httpClient: this.chain });
   }
 }

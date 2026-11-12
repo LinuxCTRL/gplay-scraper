@@ -2,7 +2,7 @@
 
 TypeScript library for scraping the Google Play Store — no API keys required. A port of [Mohammedcha/gplay-scraper](https://github.com/Mohammedcha/gplay-scraper) (Python) to Bun/TypeScript.
 
-> 🚧 **Status: MVP+ (v0.1.x).** `app()`, `search()`, `reviews()`, `suggest()`/`suggestNested()` and `developer()` are live-verified; the remaining method groups (similar, list) land next — see [TODO.md](./TODO.md).
+> 🚧 **Status: MVP+ (v0.1.x).** `app()`, `search()`, `reviews()`, `suggest()`/`suggestNested()`, `developer()` and `similar()` are live-verified; `list()` lands next — see [TODO.md](./TODO.md).
 >
 > 📐 Architecture and the full 7-method plan live in [PLAN.md](./PLAN.md) / [MVP.md](./MVP.md).
 
@@ -16,7 +16,7 @@ bun add gplay-scraper
 ## Quick start
 
 ```ts
-import { app, search, reviews, suggest, developer } from "gplay-scraper";
+import { app, search, reviews, suggest, developer, similar } from "gplay-scraper";
 
 // Full app details — 65+ typed fields
 const info = await app("com.whatsapp", { lang: "en", country: "us" });
@@ -37,6 +37,10 @@ console.log(suggestions);
 // Developer portfolio — numeric id or developer name
 const published = await developer("Google LLC", { count: 10 });
 console.log(published.map((a) => a.title));
+
+// Similar apps — related/competitor discovery
+const related = await similar("com.whatsapp", { count: 10 });
+console.log(related.map((a) => a.title));
 ```
 
 Standalone functions create a fresh HTTP chain per call. To share configuration (custom adapters, timeouts, rate limiting) across calls, use the facade:
@@ -124,12 +128,25 @@ Each `DeveloperApp` carries `appId`, `title`, `description`, `icon`, `developer`
 
 Throws `DeveloperNotFoundError` (HTTP 404), `InvalidInputError` (empty id, invalid count/locale) and `DataParsingError`.
 
+### `similar(appId, options?) → Promise<SimilarApp[]>`
+
+Finds apps related to a Play Store app. The app details page embeds a similar-apps cluster link; `similar()` follows it and parses the cluster page's cards. Results are `SimilarApp`s — the same shape as `DeveloperApp` (`appId`, `title`, `description`, `icon`, `developer`, `score`/`scoreText`, `price`/`currency`, `free`, `url`).
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `count` | `number` | `100` | Maximum number of similar apps. |
+| `lang` / `country` / `httpClient` | | | See `app()`. |
+
+The cluster page serves one batch (up to 50 apps for WhatsApp at the time of writing), so `count` caps but cannot extend it. Apps with no similar-apps section return `[]` after the app-page request — no second request is made.
+
+Throws `AppNotFoundError` (app page HTTP 404), `ClusterNotFoundError` (cluster page HTTP 404), `InvalidInputError` (empty app id, invalid count/locale) and `DataParsingError` (unparseable cluster page).
+
 ### Errors
 
 All errors extend `GPlayScraperError`:
 
 - `InvalidInputError` — empty app id/query, invalid count/sort/locale.
-- `AppNotFoundError` / `ReviewsNotFoundError` / `SuggestNotFoundError` / `DeveloperNotFoundError` — resource does not exist (HTTP 404).
+- `AppNotFoundError` / `ReviewsNotFoundError` / `SuggestNotFoundError` / `DeveloperNotFoundError` / `ClusterNotFoundError` — resource does not exist (HTTP 404).
 - `NetworkError` (+ `TimeoutError`, `HttpStatusError`, `RateLimitError`) — transport failures; `retryable` flag set where applicable.
 - `DataParsingError` — page/payload could not be parsed.
 
@@ -161,6 +178,7 @@ bun run examples/search.ts   # search results + featured card
 bun run examples/reviews.ts  # paginated, sorted reviews
 bun run examples/suggest.ts  # search suggestions + nested suggestions
 bun run examples/developer.ts # developer portfolio (numeric + named ids)
+bun run examples/similar.ts   # similar apps for an app id
 ```
 
 ## Development

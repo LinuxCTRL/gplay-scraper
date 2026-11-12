@@ -102,7 +102,7 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 ## Phase 3 — Remaining method types
 
 - ✅ `developer()` — `src/types/cluster.ts`, developer page fetch (numeric + string dev id), parser, method, example, tests
-- ☐ `similar()` — similar-apps cluster page, parser, method, example, tests
+- ✅ `similar()` — similar-apps cluster page, parser, method, example, tests
 - ☐ `list()` — collection/category URL builder (TOP_FREE/TOP_PAID/TOP_GROSSING × categories), parser, method, example, tests
 
 ### Developer ✅
@@ -126,6 +126,24 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 > sent raw — `%2B` is answered with HTTP 404 by the store, so upstream's `quote()` breaks
 > `+` ids; (3) the page carries only the first batch ("More by …" continuation token at
 > `[21][1][3][1]` is not followed, upstream parity), so `count` only caps the result.
+
+### Similar ✅
+
+- ✅ `src/core/parser/cluster-parser.ts` — generalized from the developer parser; `extractClusterPath` (plain-quoted and `&quot;`-escaped link forms, `&amp;` decoded), `parseSimilarApps` (list at `[0][1][0][21][0]`, direct card tuples)
+- ✅ `src/methods/similar.ts` — two-step fetch (app details page → cluster href → cluster page `ds:3`), verbatim `gsr` token, `count` sliced client-side (default 100), app-page 404 → `AppNotFoundError`, cluster-page 404 → `ClusterNotFoundError`, no link → `[]` without a second request
+- ✅ `src/gplay-scraper.ts` / `src/index.ts` — public `similar()` + facade method + `SimilarApp` alias
+- ✅ Fixture: `similar.html.gz` (WhatsApp cluster, 50 apps)
+- ✅ Parser + method tests (offline) and live smoke (50 cards, count 5, missing app → `AppNotFoundError`)
+- ✅ `examples/similar.ts`
+
+> Layout reality (2026-11): the cluster page serves 50 cards at `ds:3 [0][1][0][21][0]` —
+> the same direct-tuple layout as numeric developer pages, so the shared `ClusterApp`
+> card parser is reused unchanged.
+>
+> Deviations from upstream: upstream collects both link-regex matches into a `set` and
+> takes `all_matches[0]` (unordered), and truncates the `&quot;` variant at the first
+> `&`; we scan for the first link in document order and capture the full href, decoding
+> `&amp;`. A page with no cluster link still returns `[]` (upstream parity).
 
 ### Suggest ✅
 
