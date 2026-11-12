@@ -21,7 +21,10 @@
   },
   "scripts": {
     "build": "tsup",
+    "ui": "bun --hot ui/server.ts",
     "typecheck": "bun check",
+    "typecheck:ui": "tsc -p ui/tsconfig.json",
+    "typecheck:all": "bun run typecheck && bun run typecheck:ui",
     "test": "bun test",
     "prepublishOnly": "bun run typecheck && bun test && bun run build"
   },

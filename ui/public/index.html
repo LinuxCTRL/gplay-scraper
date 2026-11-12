@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>gplay-scraper · Local UI</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f9cf9'/%3E%3Cpath d='M12 9.5v13l11-6.5z' fill='%230b0f14'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">▶</div>
+        <div class="brand-text">
+          <h1>gplay-scraper</h1>
+          <p>Local capability explorer</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="badge badge-local" title="This UI is never published to npm">local only</span>
+        <span class="badge" id="version-badge">v—</span>
+        <span class="health health-pending" id="health">
+          <span class="dot"></span>
+          <span id="health-text">connecting…</span>
+        </span>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="Library methods"></nav>
+
+    <main class="workspace">
+      <section class="panel form-panel" aria-labelledby="method-title">
+        <div class="panel-heading">
+          <h2 id="method-title">App details</h2>
+          <p id="method-description">Fetch every field the Play Store exposes for an app.</p>
+        </div>
+        <div id="form-host"></div>
+      </section>
+
+      <section class="panel result-panel" aria-label="Result">
+        <div id="result-host" class="result-host">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">⬡</div>
+            <h2>No results yet</h2>
+            <p>Pick a method, adjust its options, then run a request against the real Play Store.</p>
+            <div class="empty-hints">
+              <span class="kbd">Ctrl</span><span class="kbd">↵</span>
+              <span>runs the current form</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Runs the library source directly through Bun — no build step.</span>
+      <span class="footer-sep">·</span>
+      <span>Excluded from the npm package (<code>files: ["dist"]</code>).</span>
+    </footer>
+
+    <noscript>
+      <p class="noscript">This UI needs JavaScript enabled.</p>
+    </noscript>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

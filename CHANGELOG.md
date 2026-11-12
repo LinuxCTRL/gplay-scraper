@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Local-only browser UI in `ui/` covering every public method (`app`, `search`,
+  `reviews`, `suggest`, `suggestNested`, `developer`, `similar`, `list`) with
+  typed renderers, raw JSON, latency display and cross-method shortcuts. It is
+  development tooling only and is excluded from the published npm package.
+
 ## [0.2.0] — 2026-11-12
 
 ### Added

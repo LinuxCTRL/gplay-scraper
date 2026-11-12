@@ -206,14 +206,30 @@ bun run examples/similar.ts   # similar apps for an app id
 bun run examples/list.ts      # top charts (free/paid × category)
 ```
 
+## Local UI (development only)
+
+A self-contained browser UI exercises every method against the live Play Store:
+
+```bash
+bun run ui
+# → http://localhost:4173
+```
+
+It lives in `ui/`, calls the library sources directly through a Bun server, and
+is **not part of the npm package** (`files: ["dist"]`). The root typecheck
+excludes the UI; check its server separately with `bun run typecheck:ui`.
+See [ui/README.md](./ui/README.md) for routes, options and layout.
+
 ## Development
 
 ```bash
 bun install         # install deps
-bun run typecheck   # type checking
+bun run typecheck   # type checking (library)
+bun run typecheck:ui # type checking (local UI server)
 bun test            # offline tests (frozen fixtures, no network)
 GPLAY_LIVE=1 bun test  # + live smoke tests against the real Play Store
 bun run build       # dist/index.js + dist/index.d.ts (tsup)
+bun run ui          # local-only UI at http://localhost:4173
 ```
 
 ## License

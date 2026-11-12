@@ -195,6 +195,7 @@ Living checklist. See [PLAN.md](./PLAN.md) for architecture and [MVP.md](./MVP.m
 - ✅ GitHub Actions CI: typecheck + offline tests + build on push/PR
 - ✅ LICENSE (MIT) + attribution to upstream project
 - ✅ CHANGELOG.md; version bumped to `v0.2.0` (all methods)
+- ✅ Local-only UI (`ui/`) — Bun server + static front-end exercising all 8 method routes, with UI typecheck and no presence in the published package
 - ☐ Tag `v0.2.0` and publish to npm (`bun run build` + `npm publish`)
 - ☐ Post-publish: npm docs page / GitHub Pages (optional)
 
